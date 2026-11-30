@@ -53,7 +53,12 @@ const config = {
     // Webhook rejimi: domen ko'rsatilsa bot long polling o'rniga webhook orqali ishlaydi
     // (Render/Railway kabi "uxlab qoladigan" hostinglar uchun shart). Bo'sh — long polling (VPS).
     // Render o'z manzilini RENDER_EXTERNAL_URL da beradi — u yerda qo'lda yozish shart emas
-    webhookDomain: (process.env.WEBHOOK_DOMAIN || process.env.RENDER_EXTERNAL_URL || '').replace(/\/+$/, ''),
+    // Vercel'da — loyihaning doimiy production manzili (VERCEL_PROJECT_PRODUCTION_URL, protokolsiz)
+    webhookDomain: (
+      process.env.WEBHOOK_DOMAIN ||
+      process.env.RENDER_EXTERNAL_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
+    ).replace(/\/+$/, ''),
     // Telegram so'rovlarini tekshirish uchun maxfiy kalit (berilmasa tokendan hosil qilinadi)
     webhookSecret:
       process.env.WEBHOOK_SECRET ||

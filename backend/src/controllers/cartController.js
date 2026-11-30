@@ -202,9 +202,11 @@ async function notifyAdmin(order, attempt = 1) {
         .catch((error) => logger.warn(`Lokatsiya yuborilmadi (#${order.id}):`, error.message));
     }
   } catch (error) {
-    // Tarmoq uzilishi bo'lsa bir necha marta qayta urinamiz — buyurtma operatorga albatta yetib borsin
+    // Tarmoq uzilishi bo'lsa bir necha marta qayta urinamiz — buyurtma operatorga albatta yetib borsin.
+    // Kutib turamiz (setTimeout'ni "fonda" qoldirmaymiz): Vercel javobdan keyin funksiyani to'xtatishi mumkin
     if (attempt < 3) {
-      setTimeout(() => void notifyAdmin(order, attempt + 1), attempt * 3000);
+      await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+      await notifyAdmin(order, attempt + 1);
       return;
     }
     logger.error(`❗ Admin'ga xabar yuborilmadi (#${order.id}) — botni guruhga qo'shganingizni tekshiring:`, error.message);
@@ -302,19 +304,22 @@ async function createOrder(user, lang, payload) {
   const fullOrder = await loadOrder(order.id);
 
   if (!isOnline) {
-    // Naqd / kartaga o'tkazma: admin va mijozga xabar fonda yuboriladi (API javobi kutib qolmasligi uchun).
+    // Naqd / kartaga o'tkazma: admin va mijozga xabarlar javobdan OLDIN yuboriladi (parallel, ~0.5 s) —
+    // Vercel'da javobdan keyin funksiya to'xtatilishi mumkin, buyurtma xabari yo'qolmasin.
     // Funksiyalar xatolarni o'zi ushlaydi.
-    void notifyAdmin(fullOrder);
-    void (async () => {
-      await notifyUser(user, 'order.created', {
-        id: order.id,
-        total: formatPrice(order.total),
-        payment: t(lang, `payment.${paymentMethod}`),
-        address: escapeHtml(cleanAddress),
-      });
-      // Kartaga o'tkazma: karta rekvizitlari va "chek skrinshotini shu yerga yuboring"
-      if (paymentMethod === 'card') await sendCardInstructions(fullOrder);
-    })();
+    await Promise.all([
+      notifyAdmin(fullOrder),
+      (async () => {
+        await notifyUser(user, 'order.created', {
+          id: order.id,
+          total: formatPrice(order.total),
+          payment: t(lang, `payment.${paymentMethod}`),
+          address: escapeHtml(cleanAddress),
+        });
+        // Kartaga o'tkazma: karta rekvizitlari va "chek skrinshotini shu yerga yuboring"
+        if (paymentMethod === 'card') await sendCardInstructions(fullOrder);
+      })(),
+    ]);
     return { order: fullOrder, invoiceUrl: null };
   }
 

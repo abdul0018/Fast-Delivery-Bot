@@ -37,7 +37,7 @@ async function start(ctx) {
   if (ctx.chat.type !== 'private') return;
   // Do'kon egasi botni birinchi marta ochganda — uning menyusiga /admin qo'shiladi
   if (config.admin.ids.includes(String(ctx.from.id))) {
-    setAdminCommands(ctx.telegram, ctx.from.id, ctx.state.user.language || 'ru');
+    await setAdminCommands(ctx.telegram, ctx.from.id, ctx.state.user.language || 'ru');
   }
   // t.me/<bot>?start=admin — admin panel tugmasi (guruhdagi /admin havolasidan)
   if (ctx.payload === 'admin') {

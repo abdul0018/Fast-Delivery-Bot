@@ -5,6 +5,7 @@
  *  3. Telegram botni ishga tushirish:
  *       - WEBHOOK_DOMAIN berilgan bo'lsa — webhook (Render/Railway kabi hostinglar)
  *       - aks holda — long polling (VPS, lokal)
+ * Vercel (serverless) uchun boshqa kirish nuqtasi: src/serverless.js (api/index.js)
  */
 const config = require('./config/default');
 const logger = require('./utils/logger');
@@ -15,31 +16,8 @@ const { seedProducts } = require('./database/seed');
 const { Product } = require('./models');
 const { registerBotRoutes } = require('./routes/bot.routes');
 const { createServer } = require('./server');
-const { t } = require('./utils/i18n');
-const { webAppUrl } = require('./utils/keyboards');
-const { setupCommands } = require('./utils/commands');
 const { loadSettings } = require('./utils/settings');
-
-async function configureBotProfile() {
-  // Standart "Katalog" tugmasi (chat ichida pastki chap burchakda) — Mini App'ni ochadi. Standart til — rus.
-  await bot.telegram.setChatMenuButton({
-    menuButton: { type: 'web_app', text: t('ru', 'menuButton'), web_app: { url: webAppUrl('ru') } },
-  });
-
-  // Komandalar: standart (rus), o'zbek tilida va adminlar uchun /admin
-  await setupCommands(bot.telegram);
-
-  // Bot profilidagi tavsif (chat ochilganda ko'rinadi) — brend faylidan
-  const { descriptions } = config.brand;
-  for (const [lang, text] of Object.entries(descriptions)) {
-    const extra = lang === 'ru' ? {} : { language_code: lang };
-    await bot.telegram.callApi('setMyShortDescription', { short_description: text.short, ...extra });
-    await bot.telegram.callApi('setMyDescription', { description: text.full, ...extra });
-  }
-}
-
-const ALLOWED_UPDATES = ['message', 'callback_query', 'pre_checkout_query'];
-const WEBHOOK_PATH = '/telegram/webhook';
+const { configureBotProfile, ALLOWED_UPDATES, WEBHOOK_PATH } = require('./core/botProfile');
 
 async function main() {
   await connectDatabase();
