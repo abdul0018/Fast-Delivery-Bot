@@ -29,17 +29,8 @@ async function configureBotProfile() {
   // Komandalar: standart (rus), o'zbek tilida va adminlar uchun /admin
   await setupCommands(bot.telegram);
 
-  // Bot profilidagi tavsif (chat ochilganda ko'rinadi)
-  const descriptions = {
-    ru: {
-      short: 'Икра · Рыба · Мясные деликатесы. Доставка по Ташкенту.',
-      full: 'MoreFish — икра, копчёная рыба, норвежский лосось и мясные деликатесы. Закажите в каталоге — доставим по Ташкенту через Yandex.',
-    },
-    uz: {
-      short: "Ikra · Baliq · Go'sht delikateslari. Toshkent bo'ylab yetkazib berish.",
-      full: "MoreFish — ikra, dudlangan baliq, Norvegiya lososi va go'sht delikateslari. Katalogdan buyurtma bering — Toshkent bo'ylab Yandex orqali yetkazamiz.",
-    },
-  };
+  // Bot profilidagi tavsif (chat ochilganda ko'rinadi) — brend faylidan
+  const { descriptions } = config.brand;
   for (const [lang, text] of Object.entries(descriptions)) {
     const extra = lang === 'ru' ? {} : { language_code: lang };
     await bot.telegram.callApi('setMyShortDescription', { short_description: text.short, ...extra });

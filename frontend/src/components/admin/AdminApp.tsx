@@ -5,6 +5,7 @@
  * Kirish — parolsiz: Telegram ichida ochilganda (botda /admin) avtomatik, Telegram tasdig'i bilan.
  */
 import { useEffect, useState } from 'react';
+import { brand } from '@/config/brand';
 import { BarChart3, ClipboardList, LogOut, Package, Settings, type LucideIcon } from 'lucide-react';
 import { Logo } from '@/components/layout/Header';
 import { adminApi, adminErrorText, setUnauthorizedHandler, tokenStore } from '@/lib/adminApi';
@@ -17,7 +18,7 @@ import { SettingsView } from './SettingsView';
 import { StatsView } from './StatsView';
 
 type Tab = 'stats' | 'products' | 'orders' | 'settings';
-const TAB_KEY = 'morefish-admin-tab';
+const TAB_KEY = `${brand.id}-admin-tab`;
 
 const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: 'stats', label: 'Статистика', icon: BarChart3 },

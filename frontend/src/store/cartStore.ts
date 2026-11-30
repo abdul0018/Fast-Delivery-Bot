@@ -3,6 +3,7 @@
  * Mahsulot nusxasi (snapshot) UI uchun saqlanadi; yakuniy narxni baribir backend hisoblaydi.
  */
 import { create } from 'zustand';
+import { storageKey } from '@/config/brand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { PaymentMethod, Product } from '@/types';
 
@@ -92,7 +93,7 @@ export const useCartStore = create<CartState>()(
         }),
     }),
     {
-      name: 'fd-cart',
+      name: storageKey('cart'),
       version: 1,
       storage: createJSONStorage(() => localStorage),
       partialize: ({ items, bump, paymentMethod }) => ({ items, bump, paymentMethod }),

@@ -4,9 +4,20 @@
  */
 import uz from '@/locales/uz.json';
 import ru from '@/locales/ru.json';
+import { brand } from '@/config/brand';
+import type { LocaleOverride } from '@/config/brandTypes';
 import type { Lang } from '@/types';
 
-export const dictionaries = { uz, ru } as const;
+/** Brendga xos matnlar (src/config/brands/*.ts → locales) asosiy matnlar ustiga yoziladi */
+function merge<T>(base: T, override: LocaleOverride): T {
+  const result: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+  for (const [key, value] of Object.entries(override)) {
+    result[key] = typeof value === 'object' ? merge((result[key] ?? {}) as Record<string, unknown>, value) : value;
+  }
+  return result as T;
+}
+
+export const dictionaries = { uz: merge(uz, brand.locales.uz), ru: merge(ru, brand.locales.ru) } as const;
 export const SUPPORTED_LANGS: Lang[] = ['uz', 'ru'];
 // Standart til — rus tili
 export const DEFAULT_LANG: Lang = 'ru';

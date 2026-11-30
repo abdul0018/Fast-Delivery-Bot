@@ -13,6 +13,7 @@ import { useI18n } from '@/hooks/useI18n';
 import { useTelegram } from '@/hooks/useTelegram';
 import { asset, cn } from '@/lib/utils';
 import { useSettingsStore } from '@/store/settingsStore';
+import { brand } from '@/config/brand';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 function Slide({ image, children }: { image: string; children: ReactNode }) {
@@ -75,13 +76,13 @@ export function Onboarding() {
         className="no-scrollbar flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden"
       >
         {/* 1. Muammo / Yechim */}
-        <Slide image="/images/promo/yukola.jpg">
+        <Slide image={brand.onboardingImages[0]}>
           <h2 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.03em]">{t('onboarding.slide1Title')}</h2>
           <p className="mt-2.5 text-[17px] leading-snug text-ink-2">{t('onboarding.slide1Text')}</p>
         </Slide>
 
         {/* 2. Qanday ishlaydi */}
-        <Slide image="/images/promo/chess-roll.jpg">
+        <Slide image={brand.onboardingImages[1]}>
           <h2 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.03em]">{t('onboarding.slide2Title')}</h2>
           <ol className="mt-4 grid grid-cols-3 gap-2">
             {steps.map(({ icon: Icon, key }, i) => (
@@ -99,7 +100,7 @@ export function Onboarding() {
         </Slide>
 
         {/* 3. Yetkazib berish */}
-        <Slide image="/images/promo/caviar-jars.jpg">
+        <Slide image={brand.onboardingImages[2]}>
           <h2 className="text-[30px] leading-[1.1] font-semibold tracking-[-0.03em]">{t('onboarding.slide3Title')}</h2>
           <p className="mt-2.5 text-[17px] leading-snug text-ink-2">{t('onboarding.slide3Text')}</p>
         </Slide>

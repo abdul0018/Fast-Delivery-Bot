@@ -2,6 +2,7 @@
  * Ilova sozlamalari: til, onboarding ko'rilganmi, ko'rilgan story'lar.
  */
 import { create } from 'zustand';
+import { storageKey } from '@/config/brand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { DEFAULT_LANG } from '@/lib/i18n';
 import type { Lang } from '@/types';
@@ -29,6 +30,6 @@ export const useSettingsStore = create<SettingsState>()(
       markStorySeen: (id) =>
         set((state) => (state.seenStories.includes(id) ? state : { seenStories: [...state.seenStories, id] })),
     }),
-    { name: 'fd-settings', version: 1, storage: createJSONStorage(() => localStorage) },
+    { name: storageKey('settings'), version: 1, storage: createJSONStorage(() => localStorage) },
   ),
 );

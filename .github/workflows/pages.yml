@@ -1,4 +1,5 @@
-# Mini App (frontend) ni GitHub Pages'ga joylash: https://<owner>.github.io/<repo>/
+# Mini App (frontend) ni GitHub Pages'ga joylash: https://<owner>.github.io/<repo>/ (MoreFish)
+#   va https://<owner>.github.io/<repo>/olim/ (Olim Nonvoy) — bitta kod, ikki brend
 # Bir martalik sozlash: Settings → Pages → Build and deployment → Source: "GitHub Actions".
 # Backend manzili: standart https://fast-del-bot-abdul0018.onrender.com/api (render.yaml); boshqacha bo'lsa
 #   Settings → Secrets and variables → Actions → Variables → API_URL = https://<backend>/api
@@ -40,10 +41,28 @@ jobs:
         if: ${{ vars.API_URL == '' }}
         run: echo "::notice::API_URL variable not set — using the render.yaml service address https://fast-del-bot-abdul0018.onrender.com/api. If Render gave your service a different address, set the API_URL repository variable."
 
-      - name: Static export
-        run: npm run build
+      # 1) Olim Nonvoy → /<repo>/olim/ (alohida bot va server: olim-nonvoy-abdul0018)
+      - name: Static export — Olim Nonvoy
+        run: |
+          npm run build
+          rm -rf out/images
+          mv out ../olim-out
         env:
           STATIC_EXPORT: 'true'
+          NEXT_PUBLIC_BRAND: olim
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}/olim
+          NEXT_PUBLIC_API_URL: ${{ vars.OLIM_API_URL || 'https://olim-nonvoy-abdul0018.onrender.com/api' }}
+          NEXT_PUBLIC_DEV_AUTH: 'false'
+
+      # 2) MoreFish → /<repo>/ (asosiy)
+      - name: Static export — MoreFish
+        run: |
+          npm run build
+          rm -rf out/brands
+          mv ../olim-out out/olim
+        env:
+          STATIC_EXPORT: 'true'
+          NEXT_PUBLIC_BRAND: morefish
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
           # Standart: render.yaml dagi servis manzili (Render boshqa nom bersa — API_URL o'zgaruvchisini qo'ying)
           NEXT_PUBLIC_API_URL: ${{ vars.API_URL || 'https://fast-del-bot-abdul0018.onrender.com/api' }}

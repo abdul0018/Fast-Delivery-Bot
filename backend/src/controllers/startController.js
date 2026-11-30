@@ -75,7 +75,8 @@ async function openMenu(ctx) {
 
 /** "📞 Aloqa" */
 async function contactInfo(ctx) {
-  await ctx.reply(ctx.t('contact.info', { phone: escapeHtml(config.bot.supportPhone) }), {
+  const phone = escapeHtml(config.bot.supportPhone);
+  await ctx.reply(ctx.t('contact.info', { phone, phoneLine: phone ? ctx.t('contact.phoneLine', { phone }) : '' }), {
     parse_mode: 'HTML',
     link_preview_options: { is_disabled: true },
     ...contactKeyboard(),

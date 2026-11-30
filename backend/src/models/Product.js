@@ -4,8 +4,10 @@
 const { DataTypes } = require('sequelize');
 const { sequelize } = require('../database/connection');
 
-// Kategoriyalar oddiy matn — har bir do'kon o'zinikini belgilaydi (MoreFish: dudlangan baliq, losos, delikateslar, ikra)
-const CATEGORIES = ['smoked', 'salmon', 'delicacy', 'caviar'];
+// Kategoriyalar — brend faylida (MoreFish: dudlangan baliq, losos, delikateslar, ikra; Olim Nonvoy: non)
+const { brand } = require('../brands');
+
+const CATEGORIES = brand.categories;
 
 const Product = sequelize.define(
   'Product',

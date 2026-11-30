@@ -18,7 +18,7 @@ export function HeroWidget() {
     <section className="mx-4 overflow-hidden rounded-[24px] bg-surface">
       <div className="relative aspect-[2/1] bg-tile">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={asset('/images/promo/yukola.jpg')} alt="" className="size-full object-cover object-[50%_55%]" />
+        <img src={asset(brand.heroImage)} alt="" className="size-full object-cover object-[50%_55%]" />
         <span className="absolute top-3 left-3 rounded-full bg-white/92 px-2.5 py-1 text-[12px] font-medium text-ink backdrop-blur-sm">
           {pick(brand.tagline)}
         </span>
@@ -40,7 +40,7 @@ export function HeroWidget() {
           <Link href="/catalog" className={buttonClasses({ variant: 'primary', size: 'md', fullWidth: true })}>
             {t('home.viewCatalog')}
           </Link>
-          <Link href="/catalog?category=smoked" className={buttonClasses({ variant: 'secondary', size: 'md', fullWidth: true })}>
+          <Link href={`/catalog?category=${brand.heroCategory}`} className={buttonClasses({ variant: 'secondary', size: 'md', fullWidth: true })}>
             {t('home.newOrder')}
           </Link>
         </div>

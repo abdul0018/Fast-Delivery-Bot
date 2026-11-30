@@ -14,6 +14,7 @@ import { useTelegram } from '@/hooks/useTelegram';
 import type { TranslationKey } from '@/lib/i18n';
 import { asset, cn } from '@/lib/utils';
 import { useSettingsStore } from '@/store/settingsStore';
+import { brand } from '@/config/brand';
 
 interface Story {
   id: string;
@@ -22,16 +23,8 @@ interface Story {
   text: TranslationKey;
 }
 
-const img = (name: string) => `/images/promo/${name}.jpg`;
-
-// MoreFish Telegram kanalidagi haqiqiy postlar asosida
-const STORIES: Story[] = [
-  { id: 'tolstolobik-promo', image: img('tolstolobik'), title: 'stories.s1Title', text: 'stories.s1Text' },
-  { id: 'chess-roll', image: img('chess-roll'), title: 'stories.s2Title', text: 'stories.s2Text' },
-  { id: 'yukola', image: img('yukola'), title: 'stories.s3Title', text: 'stories.s3Text' },
-  { id: 'sazan', image: img('sazan'), title: 'stories.s4Title', text: 'stories.s4Text' },
-  { id: 'caviar', image: img('caviar-jars'), title: 'stories.s5Title', text: 'stories.s5Text' },
-];
+// Brend fayli (src/config/brands/*.ts) dagi hikoyalar — matnlari locales dagi kalitlar
+const STORIES = brand.stories as Story[];
 
 const STORY_DURATION_MS = 5000;
 

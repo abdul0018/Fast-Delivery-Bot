@@ -8,7 +8,7 @@ import '@/styles/globals.css';
 
 export const metadata: Metadata = {
   title: brand.name,
-  description: 'MoreFish — икра, рыба и мясные деликатесы с доставкой по Ташкенту',
+  description: brand.description,
 };
 
 export const viewport: Viewport = {

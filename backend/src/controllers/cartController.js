@@ -402,7 +402,8 @@ async function reviewCardPayment(orderId, approve) {
     await notifyUser(order.user, 'cardPayment.approved', { id: order.id });
   } else {
     await order.update({ paymentStatus: 'failed' });
-    await notifyUser(order.user, 'cardPayment.declined', { id: order.id, phone: escapeHtml(config.bot.supportPhone) });
+    const phone = escapeHtml(config.bot.supportPhone);
+    await notifyUser(order.user, phone ? 'cardPayment.declined' : 'cardPayment.declinedNoPhone', { id: order.id, phone });
   }
   logger.info(`💳 Buyurtma #${order.id}: chek ${approve ? 'tasdiqlandi' : 'rad etildi'}`);
   return { order, changed: true };

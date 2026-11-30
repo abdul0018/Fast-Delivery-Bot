@@ -14,8 +14,10 @@ const toInt = (value, fallback) => {
 
 const env = process.env.NODE_ENV || 'development';
 
+// Do'kon (brend): nomi, egasi, aloqa, katalog — src/brands/<BRAND>.js
+const { brand } = require('../brands');
 // Do'kon egasining Telegram ID si: buyurtmalar shu chatga keladi va admin panelga parolsiz kiradi
-const OWNER_TELEGRAM_ID = '5100225298';
+const OWNER_TELEGRAM_ID = brand.ownerTelegramId;
 
 /** "https://site.uz/app?x=1" -> "https://site.uz" (CORS faqat origin bilan ishlaydi) */
 const toOrigin = (value) => {
@@ -27,6 +29,7 @@ const toOrigin = (value) => {
 };
 
 const config = {
+  brand,
   env,
   isProduction: env === 'production',
 
@@ -41,12 +44,12 @@ const config = {
     webAppUrl: process.env.WEBAPP_URL || 'https://example.com',
     // Do'kon aloqa ma'lumotlari (bot "Aloqa" xabari). Render'dagi eski SUPPORT_PHONE bu yerdagi to'g'ri raqamni
     // almashtirib qo'ymasligi uchun muhit o'zgaruvchisidan o'qilmaydi — o'zgartirish faqat shu yerda.
-    supportPhone: '+998903497071',
+    supportPhone: brand.contacts.phone || '',
     // Aloqa: Telegram kanal/akkaunt va Instagram (bot "Aloqa" xabarida tugma sifatida)
-    telegramUrl: 'https://t.me/morefish_uz',
-    instagramUrl: 'https://www.instagram.com/morefish.uz/',
+    telegramUrl: brand.contacts.telegramUrl || '',
+    instagramUrl: brand.contacts.instagramUrl || '',
     // Do'kon nomi (bot xabarlari va invoice'da)
-    shopName: process.env.SHOP_NAME || 'MoreFish',
+    shopName: brand.shopName,
     // Webhook rejimi: domen ko'rsatilsa bot long polling o'rniga webhook orqali ishlaydi
     // (Render/Railway kabi "uxlab qoladigan" hostinglar uchun shart). Bo'sh — long polling (VPS).
     // Render o'z manzilini RENDER_EXTERNAL_URL da beradi — u yerda qo'lda yozish shart emas

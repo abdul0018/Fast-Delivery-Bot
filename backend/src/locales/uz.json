@@ -18,7 +18,8 @@
   },
   "menuButton": "Katalog",
   "contact": {
-    "info": "📞 Telefon: <b>{phone}</b>\n✈️ Telegram: <a href=\"https://t.me/morefish_uz\">t.me/morefish_uz</a>\n📷 Instagram: <a href=\"https://www.instagram.com/morefish.uz/\">instagram.com/morefish.uz</a>\n🚕 Toshkent bo’ylab Yandex orqali yetkazib beramiz"
+    "info": "📞 Telefon: <b>{phone}</b>\n✈️ Telegram: <a href=\"https://t.me/morefish_uz\">t.me/morefish_uz</a>\n📷 Instagram: <a href=\"https://www.instagram.com/morefish.uz/\">instagram.com/morefish.uz</a>\n🚕 Toshkent bo’ylab Yandex orqali yetkazib beramiz",
+    "phoneLine": "\n📞 Telefon: <b>{phone}</b>"
   },
   "phone": {
     "saved": "✅ Telefon raqamingiz saqlandi: {phone}"
@@ -100,6 +101,7 @@
     "decline": "❌ Rad etish",
     "approvedMark": "✅ <b>To'lov tasdiqlandi</b>",
     "declinedMark": "❌ <b>To'lov rad etildi</b> — mijoz chekni qayta yuborishi mumkin",
-    "alreadyPaid": "Bu buyurtma allaqachon to'langan"
+    "alreadyPaid": "Bu buyurtma allaqachon to'langan",
+    "declinedNoPhone": "❌ <b>#{id}</b> buyurtma to'lovi tasdiqlanmadi. Summa va karta raqamini tekshirib, chekni qayta yuboring."
   }
 }

@@ -1,0 +1,29 @@
+# Render Blueprint — Olim Nonvoy (non do'koni): xuddi MoreFish kabi bot + API, BRAND=olim.
+# Yaratish: Render → New → Blueprint → shu repo → "Blueprint Path": render.olim.yaml
+# So'raladigan qiymatlar: BOT_TOKEN (@olim_nonvoy_bot) va DATABASE_URL (Neon, "olim" bazasi).
+# Mini App: https://abdul0018.github.io/Fast-Delivery-Bot/olim/ (.github/workflows/pages.yml)
+services:
+  - type: web
+    name: olim-nonvoy-abdul0018
+    runtime: docker
+    plan: free
+    region: ohio
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: BRAND
+        value: olim
+      - key: BOT_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: WEBAPP_URL
+        value: https://abdul0018.github.io/Fast-Delivery-Bot/olim/
+      - key: CORS_ORIGINS
+        value: https://abdul0018.github.io
+      - key: ADMIN_LANGUAGE
+        value: uz

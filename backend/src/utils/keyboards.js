@@ -22,10 +22,13 @@ const adminPanelUrl = () => {
 };
 
 /** "Aloqa" xabari ostidagi tugmalar: Telegram va Instagram */
-const contactKeyboard = () =>
-  Markup.inlineKeyboard([
-    [Markup.button.url('✈️ Telegram', config.bot.telegramUrl), Markup.button.url('📷 Instagram', config.bot.instagramUrl)],
-  ]);
+const contactKeyboard = () => {
+  const buttons = [
+    config.bot.telegramUrl && Markup.button.url('✈️ Telegram', config.bot.telegramUrl),
+    config.bot.instagramUrl && Markup.button.url('📷 Instagram', config.bot.instagramUrl),
+  ].filter(Boolean);
+  return buttons.length ? Markup.inlineKeyboard([buttons]) : {};
+};
 
 /** Til tanlash (inline) */
 const languageKeyboard = () =>

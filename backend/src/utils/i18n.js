@@ -6,8 +6,18 @@
  */
 const uz = require('../locales/uz.json');
 const ru = require('../locales/ru.json');
+const { brand } = require('../brands');
 
-const dictionaries = { uz, ru };
+/** Brendga xos matnlar asosiy matnlar ustiga yoziladi (masalan, xush kelibsiz xabari, 🍞 tugmalar) */
+const merge = (base, override = {}) => {
+  const result = { ...base };
+  for (const [key, value] of Object.entries(override)) {
+    result[key] = value && typeof value === 'object' && !Array.isArray(value) ? merge(base[key] || {}, value) : value;
+  }
+  return result;
+};
+
+const dictionaries = { uz: merge(uz, brand.locales?.uz), ru: merge(ru, brand.locales?.ru) };
 const SUPPORTED_LANGUAGES = Object.keys(dictionaries);
 // Standart til — rus tili (MoreFish mijozlari asosan rus tilida yozadi)
 const DEFAULT_LANGUAGE = 'ru';

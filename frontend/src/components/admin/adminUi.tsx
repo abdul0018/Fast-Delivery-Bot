@@ -4,14 +4,14 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AlertCircle, Check } from 'lucide-react';
 import type { OrderStatus } from '@/types';
+import { brand } from '@/config/brand';
+import { translate } from '@/lib/i18n';
 import { cn, formatPrice } from '@/lib/utils';
 
-export const CATEGORY_LABELS: Record<string, string> = {
-  smoked: 'Копчёная рыба',
-  salmon: 'Лосось',
-  delicacy: 'Деликатесы',
-  caviar: 'Икра',
-};
+/** Kategoriya nomlari — brend matnlaridan (ruscha): MoreFish — baliq bo'limlari, Olim Nonvoy — "Хлеб" */
+export const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
+  brand.categories.map(({ id }) => [id, translate('ru', `catalog.categories.${id}`)]),
+);
 
 export const STATUS_LABELS: Record<OrderStatus, string> = {
   new: 'Новый',

@@ -18,7 +18,8 @@
   },
   "menuButton": "Каталог",
   "contact": {
-    "info": "📞 Телефон: <b>{phone}</b>\n✈️ Telegram: <a href=\"https://t.me/morefish_uz\">t.me/morefish_uz</a>\n📷 Instagram: <a href=\"https://www.instagram.com/morefish.uz/\">instagram.com/morefish.uz</a>\n🚕 Доставка по Ташкенту через Yandex"
+    "info": "📞 Телефон: <b>{phone}</b>\n✈️ Telegram: <a href=\"https://t.me/morefish_uz\">t.me/morefish_uz</a>\n📷 Instagram: <a href=\"https://www.instagram.com/morefish.uz/\">instagram.com/morefish.uz</a>\n🚕 Доставка по Ташкенту через Yandex",
+    "phoneLine": "\n📞 Телефон: <b>{phone}</b>"
   },
   "phone": {
     "saved": "✅ Ваш номер сохранён: {phone}"
@@ -100,6 +101,7 @@
     "decline": "❌ Отклонить",
     "approvedMark": "✅ <b>Оплата подтверждена</b>",
     "declinedMark": "❌ <b>Оплата отклонена</b> — клиент может отправить чек ещё раз",
-    "alreadyPaid": "Этот заказ уже оплачен"
+    "alreadyPaid": "Этот заказ уже оплачен",
+    "declinedNoPhone": "❌ Оплата заказа <b>#{id}</b> не подтверждена. Проверьте сумму и номер карты и отправьте чек ещё раз."
   }
 }

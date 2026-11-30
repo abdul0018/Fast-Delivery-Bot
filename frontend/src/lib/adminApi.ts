@@ -2,9 +2,10 @@
  * Admin panel API klienti: parol bilan kirish -> token (localStorage) -> "Authorization: Bearer <token>".
  */
 import type { Category, Localized, OrderLine, OrderStatus, PaymentMethod, PaymentStatus } from '@/types';
+import { brand } from '@/config/brand';
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
-const TOKEN_KEY = 'morefish-admin-token';
+const TOKEN_KEY = `${brand.id}-admin-token`;
 
 export interface AdminProduct {
   id: number;

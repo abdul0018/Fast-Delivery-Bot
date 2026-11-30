@@ -122,6 +122,20 @@ Guruhga buyurtma tushadi; "✅ Qabul qilish → 🚴 Yo'lga chiqdi → 🏁 Yetk
 - **Payme / Click** keyinroq: BotFather → *Payments* → provider token → `PAYMENT_PROVIDER_TOKEN`. Token qo'shilishi bilan
   savatchada avtomatik paydo bo'ladi.
 
+## Bir nechta do'kon (brendlar)
+
+Bitta kod — har bir do'kon o'z boti, serveri, bazasi va Mini App manzili bilan:
+
+| Brend | Bot | Mini App | Server (Render) | Baza (Neon) |
+|---|---|---|---|---|
+| MoreFish (`morefish`, standart) | @morefish_uz_bot | `/Fast-Delivery-Bot/` | `fast-del-bot-abdul0018` (`render.yaml`) | `neondb` |
+| Olim Nonvoy (`olim`) | @olim_nonvoy_bot | `/Fast-Delivery-Bot/olim/` | `olim-nonvoy-abdul0018` (`render.olim.yaml`) | `olim` |
+
+- Backend: `BRAND=<id>` → `backend/src/brands/<id>.js` (nomi, egasi, aloqa, kategoriyalar, mahsulotlar, bot tavsifi, matnlar).
+- Frontend: `NEXT_PUBLIC_BRAND=<id>` → `frontend/src/config/brands/<id>.ts` (ranglar, logotip, rasmlar, hikoyalar, matnlar);
+  rasmlar `frontend/public/brands/<id>/`. GitHub Pages workflow ikkala brendni birga yig'adi.
+- Yangi do'kon: ikkala `brands/` papkasiga fayl, `render.<id>.yaml`, workflow'ga yana bitta build qadami.
+
 ## Struktura
 
 ```

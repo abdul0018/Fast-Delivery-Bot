@@ -69,7 +69,7 @@ function ProductDetails({
   const ingredients = pick(product.ingredients);
   // "Qo'shib oling" qatori (brand.addOnCategory, masalan ikra) — shu kategoriyaning o'zida ko'rsatilmaydi
   const addOns =
-    product.category === brand.addOnCategory ? [] : products.filter((item) => item.category === brand.addOnCategory).slice(0, 3);
+    !brand.addOnCategory || product.category === brand.addOnCategory ? [] : products.filter((item) => item.category === brand.addOnCategory).slice(0, 3);
   const unit = pick(product.unit);
 
   return (

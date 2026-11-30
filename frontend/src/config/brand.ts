@@ -1,56 +1,24 @@
 /**
- * Do'kon brendi — shablonni boshqa do'konga moslashtirish uchun FAQAT shu faylni o'zgartiring.
- * Hozirgi sozlama: MoreFish (Ikra · Baliq · Go'sht delikateslari, Toshkent).
- *
- *  colors.brand     — asosiy rang (tugmalar, savatcha paneli, tanlangan kategoriya) — logotipdagi ko'k
- *  colors.onBrand   — brand ustidagi matn va ikonkalar (kontrast kamida 4.5:1)
- *  colors.brandSoft — brendning juda och varianti (taklif kartasi, belgilar foni)
- *  colors.brandInk  — brandSoft ustidagi matn uchun to'q variant
- *
- * promises — do'kon haqiqatda bajaradigan va'dalar (bosh sahifa banneri va mahsulot oynasida ko'rinadi).
+ * Do'kon brendi. Bitta kod — bir nechta do'kon: build paytida NEXT_PUBLIC_BRAND tanlanadi.
+ *   morefish (standart) — src/config/brands/morefish.ts
+ *   olim               — src/config/brands/olim.ts
+ * Yangi do'kon: brands/ ga fayl qo'shing va shu ro'yxatga yozing.
  */
-import type { Localized } from '@/types';
+import type { BrandConfig } from './brandTypes';
+import { morefish } from './brands/morefish';
+import { olim } from './brands/olim';
 
-export type PromiseIcon = 'truck' | 'fish' | 'scissors' | 'snowflake';
+export type { PromiseIcon } from './brandTypes';
 
-export const brand = {
-  name: 'MoreFish',
-  tagline: { ru: 'Икра · Рыба · Мясные деликатесы', uz: "Ikra · Baliq · Go'sht delikateslari" } as Localized,
-  /** Logotip (public/images ichida) */
-  logo: '/images/logo.png',
-  colors: {
-    brand: '#1E56A0',
-    onBrand: '#FFFFFF',
-    brandSoft: '#E8F0FA',
-    brandInk: '#174A8C',
-  },
-  /** Telegram sarlavha va fon rangi (ilova foni bilan bir xil) */
-  chrome: '#F4F4F2',
-  /** Telegram bot (admin panelga "Открыть в Telegram" havolasi uchun) */
-  botUsername: 'morefish_uz_bot',
-  contacts: {
-    phone: '+998903497071',
-    telegram: 'morefish_uz',
-    instagram: 'morefish.uz',
-  },
-  /** Do'konning postlaridan olingan haqiqiy va'dalar */
-  promises: [
-    { icon: 'truck', text: { ru: 'Доставка по Ташкенту через Yandex', uz: "Toshkent bo'ylab Yandex orqali yetkazamiz" } },
-    { icon: 'snowflake', text: { ru: 'Лосось из Норвегии — не замороженный', uz: 'Norvegiya lososi — muzlatilmagan' } },
-    { icon: 'scissors', text: { ru: 'Нарежем любое количество', uz: 'Istalgan miqdorda kesib beramiz' } },
-  ] as { icon: PromiseIcon; text: Localized }[],
-  /** Savatchadagi yetkazib berish qatori: narx yo'q — Yandex tarifi bo'yicha alohida to'lanadi */
-  delivery: { ru: 'Yandex, оплачивается отдельно', uz: "Yandex, alohida to'lanadi" } as Localized,
-  /** Katalog bo'limlari (backend'dagi products.category bilan bir xil) va ularning rasmlari */
-  categories: [
-    { id: 'smoked', image: '/images/products/tolstolobik-hot-smoked.jpg' },
-    { id: 'salmon', image: '/images/products/salmon-yukola.jpg' },
-    { id: 'delicacy', image: '/images/products/chess-roll.jpg' },
-    { id: 'caviar', image: '/images/products/trout-caviar.jpg' },
-  ],
-  /** Mahsulot oynasida "Qo'shib oling" qatori uchun kategoriya */
-  addOnCategory: 'caviar',
-} as const;
+const BRANDS: Record<string, BrandConfig> = { morefish, olim };
+
+export const brand: BrandConfig = BRANDS[process.env.NEXT_PUBLIC_BRAND || 'morefish'] ?? morefish;
+
+/**
+ * Brauzer xotirasi kaliti. Barcha brendlar bitta saytda (abdul0018.github.io) — savatcha va sozlamalar
+ * aralashmasligi uchun har brendning o'z kaliti. MoreFish eski nomlarni saqlaydi (mijozlarning savatchasi yo'qolmasin).
+ */
+export const storageKey = (name: string) => (brand.id === 'morefish' ? `fd-${name}` : `${brand.id}-${name}`);
 
 /** <html> ga qo'yiladigan CSS o'zgaruvchilari */
 export const brandCssVars = {
