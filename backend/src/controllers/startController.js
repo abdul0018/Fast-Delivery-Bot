@@ -26,9 +26,11 @@ async function sendWelcome(ctx) {
   const lang = ctx.state.lang;
   const name = escapeHtml(ctx.from.first_name || '');
 
-  await setMenuButton(ctx, lang);
-  // Reply klaviaturani o'rnatamiz, keyin Mini App'ni ochuvchi inline tugmani yuboramiz
-  await ctx.reply(t(lang, 'start.welcome', { name }), { parse_mode: 'HTML', ...mainKeyboard(lang) });
+  // Menyu tugmasi va xush kelibsiz xabari parallel (tezroq javob); keyin Mini App'ni ochuvchi inline tugma
+  await Promise.all([
+    setMenuButton(ctx, lang),
+    ctx.reply(t(lang, 'start.welcome', { name }), { parse_mode: 'HTML', ...mainKeyboard(lang) }),
+  ]);
   await ctx.reply(t(lang, 'start.openMenu'), openAppKeyboard(lang));
 }
 

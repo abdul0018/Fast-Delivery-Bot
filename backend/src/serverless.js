@@ -10,10 +10,10 @@
 const config = require('./config/default');
 const logger = require('./utils/logger');
 const bot = require('./core/bot');
-const { connectDatabase } = require('./database/connection');
+const { sequelize, connectDatabase } = require('./database/connection');
 const { syncDatabase } = require('./database/sync');
 const { seedProducts } = require('./database/seed');
-const { Product } = require('./models');
+const { Product, Setting } = require('./models');
 const { registerBotRoutes } = require('./routes/bot.routes');
 const { createServer } = require('./server');
 const { loadSettings } = require('./utils/settings');
@@ -36,17 +36,34 @@ async function ensureWebhook() {
   await configureBotProfile().catch((error) => logger.warn('Bot profili sozlanmadi:', error.message));
 }
 
-let ready = null;
-function prepare() {
-  ready ??= (async () => {
-    await connectDatabase();
+// Har bir deploy'ning o'z ID si: jadval tekshiruvi deploy'da bir marta bajariladi
+const DEPLOY_ID = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || 'local';
+
+/**
+ * Baza: jadval/ustunlar va katalog — shu deploy'da birinchi marta (keyingi uyg'onishlarda bitta tez so'rov),
+ * so'ng sozlamalar keshga. Shu bilan bot "uxlab" qolgandan keyingi birinchi javob ham tez bo'ladi.
+ */
+async function prepareDatabase() {
+  await connectDatabase();
+  const [rows] = await sequelize.query("SELECT value FROM settings WHERE key = 'schemaDeploy'").catch(() => [[]]);
+  if (rows[0]?.value !== DEPLOY_ID) {
     // Faqat yetishmayotgan jadval/ustunlar yaratiladi (mavjud ma'lumotlarga tegilmaydi)
     await syncDatabase({ alter: false });
     if ((await Product.count()) === 0) await seedProducts();
-    await loadSettings();
-    bot.botInfo ??= await bot.telegram.getMe();
-    await ensureWebhook();
-  })().catch((error) => {
+    await Setting.upsert({ key: 'schemaDeploy', value: DEPLOY_ID });
+  }
+  await loadSettings();
+}
+
+let ready = null;
+function prepare() {
+  ready ??= Promise.all([
+    prepareDatabase(),
+    bot.botInfo ? null : bot.telegram.getMe().then((info) => {
+      bot.botInfo = info;
+    }),
+    ensureWebhook(),
+  ]).catch((error) => {
     ready = null; // keyingi so'rovda qayta urinamiz
     throw error;
   });
