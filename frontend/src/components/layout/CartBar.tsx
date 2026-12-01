@@ -22,7 +22,7 @@ export function CartBar() {
   return (
     <div
       className="pointer-events-none fixed inset-x-0 z-30 mx-auto max-w-lg px-3"
-      style={{ bottom: 'calc(62px + max(env(safe-area-inset-bottom), 0.5rem))' }}
+      style={{ bottom: 'calc(62px + max(env(safe-area-inset-bottom), var(--app-bottom), 0.5rem))' }}
     >
       <Link
         href="/cart"

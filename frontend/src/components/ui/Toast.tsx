@@ -18,7 +18,7 @@ export function Toast() {
   if (!toast) return null;
 
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-0 top-3 z-[60] flex justify-center px-4">
+    <div role="status" className="pointer-events-none fixed inset-x-0 top-[calc(var(--app-top)+0.75rem)] z-[60] flex justify-center px-4">
       <div
         key={toast.id}
         className="flex animate-rise items-center gap-2.5 rounded-[16px] bg-surface py-2.5 pr-4 pl-2.5 text-[14px] font-medium text-ink shadow-(--shadow-float)"

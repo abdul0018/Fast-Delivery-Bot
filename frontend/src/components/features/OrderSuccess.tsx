@@ -113,7 +113,7 @@ export function OrderSuccess({ order, onClose }: { order: Order | null; onClose:
   if (!order || typeof document === 'undefined') return null;
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={t('cart.successTitle')} className="fixed inset-0 z-[70] mx-auto flex max-w-lg animate-fade-in flex-col bg-ground">
+    <div role="dialog" aria-modal="true" aria-label={t('cart.successTitle')} className="fixed inset-0 z-[70] mx-auto flex max-w-lg animate-fade-in flex-col bg-ground pt-app">
       {order.paymentMethod === 'card' && order.paymentStatus !== 'paid' ? (
         <CardPayment order={order} onClose={onClose} />
       ) : (

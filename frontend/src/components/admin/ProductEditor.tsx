@@ -223,7 +223,7 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={isNew ? 'Новый товар' : 'Редактирование товара'} className="fixed inset-0 z-[70] flex flex-col bg-ground">
+    <div role="dialog" aria-modal="true" aria-label={isNew ? 'Новый товар' : 'Редактирование товара'} className="fixed inset-0 z-[70] flex flex-col bg-ground pt-app">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-ground px-2">
         <button type="button" onClick={onClose} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-[12px] text-ink hover:bg-tile">
           <X size={22} />

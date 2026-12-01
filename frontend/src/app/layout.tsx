@@ -26,6 +26,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="antialiased">
         {/* Telegram WebApp SDK — window.Telegram.WebApp ni yaratadi */}
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
+        {/* To'liq ekranda tepadagi Telegram tugmalari ortidagi chiziq — ostidan kontent ko'rinib qolmasin */}
+        <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-(--app-top) bg-ground" />
         <TelegramProvider>
           <AppShell>{children}</AppShell>
         </TelegramProvider>

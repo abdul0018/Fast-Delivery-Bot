@@ -52,6 +52,21 @@ export function TelegramProvider({ children }: { children: ReactNode }) {
         tg.setBackgroundColor(brand.chrome);
       }
 
+      // To'liq ekranda (bot ro'yxatidagi "Open" tugmasi) ilova status bar va Telegram tugmalari ostidan boshlanadi
+      if (tg.isVersionAtLeast('8.0')) {
+        const applyInsets = () => {
+          const full = Boolean(tg.isFullscreen);
+          const safe = tg.safeAreaInset;
+          const content = tg.contentSafeAreaInset;
+          const top = full ? (safe?.top ?? 0) + (content?.top ?? 0) : 0;
+          const bottom = full ? (safe?.bottom ?? 0) + (content?.bottom ?? 0) : 0;
+          document.documentElement.style.setProperty('--app-top', `${top}px`);
+          document.documentElement.style.setProperty('--app-bottom', `${bottom}px`);
+        };
+        applyInsets();
+        for (const event of ['fullscreenChanged', 'safeAreaChanged', 'contentSafeAreaChanged', 'viewportChanged']) tg.onEvent(event, applyInsets);
+      }
+
       setWebApp(tg);
     }
     setReady(true);

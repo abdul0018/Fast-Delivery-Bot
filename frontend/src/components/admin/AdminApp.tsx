@@ -96,7 +96,7 @@ export function AdminApp() {
         <LoginScreen onLogin={() => setAuthed(true)} telegramError={telegramError} />
       ) : (
         <div className="min-h-dvh bg-ground text-ink">
-          <header className="sticky top-0 z-30 border-b border-line bg-ground/95 backdrop-blur">
+          <header className="sticky top-(--app-top) z-30 border-b border-line bg-ground/95 backdrop-blur">
             <div className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4">
               <span className="flex items-center gap-2">
                 <Logo />

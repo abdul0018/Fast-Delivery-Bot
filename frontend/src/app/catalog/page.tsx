@@ -51,7 +51,7 @@ function CatalogContent() {
         </label>
       </div>
 
-      <div className="sticky top-0 z-30 bg-ground/95 pt-1 pb-2 backdrop-blur-md">
+      <div className="sticky top-(--app-top) z-30 bg-ground/95 pt-1 pb-2 backdrop-blur-md">
         <CategoryTabs value={category} onChange={setCategory} />
       </div>
 

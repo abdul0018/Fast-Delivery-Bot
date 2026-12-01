@@ -130,9 +130,27 @@
   }
 }
 
-/* iPhone pastki "home indicator" uchun xavfsiz joy */
+/*
+ * Telegram to'liq ekran rejimi (bot ro'yxatidagi "Open" tugmasi): tepada status bar va Telegram'ning
+ * "Close" / "⋯" tugmalari ilova ustida suzib turadi. --app-top / --app-bottom — shu joylar (TelegramProvider o'rnatadi,
+ * oddiy rejimda 0).
+ */
+:root {
+  --app-top: 0px;
+  --app-bottom: 0px;
+}
+body {
+  padding-top: var(--app-top);
+}
+
+/* Pastki xavfsiz joy: iPhone "home indicator" / Android navigatsiya paneli */
 @utility pb-safe {
-  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+  padding-bottom: max(env(safe-area-inset-bottom), var(--app-bottom), 0.5rem);
+}
+
+/* To'liq ekranli qatlamlar (xarita, onboarding, ...) — Telegram tugmalari ostidan boshlanadi */
+@utility pt-app {
+  padding-top: var(--app-top);
 }
 
 /* Narxlar va raqamlar. Onest'ning tabular "1" raqami keng bo'sh joy qoldiradi ("1 79 000"), shuning uchun proporsional raqamlar */

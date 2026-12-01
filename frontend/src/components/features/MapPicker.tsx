@@ -225,7 +225,7 @@ function MapPickerView({
   const busy = resolving || moving || !ready;
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={t('location.newAddress')} className="fixed inset-0 z-[65] mx-auto flex max-w-lg animate-fade-in flex-col bg-ground">
+    <div role="dialog" aria-modal="true" aria-label={t('location.newAddress')} className="fixed inset-0 z-[65] mx-auto flex max-w-lg animate-fade-in flex-col bg-ground pt-app">
       <header className="relative flex h-14 shrink-0 items-center justify-center px-14">
         <button
           type="button"

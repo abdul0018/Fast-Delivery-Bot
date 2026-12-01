@@ -59,7 +59,7 @@ export function AdminToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={show}>
       {children}
       {toast && (
-        <div role="status" className="pointer-events-none fixed inset-x-0 top-3 z-[80] flex justify-center px-4">
+        <div role="status" className="pointer-events-none fixed inset-x-0 top-[calc(var(--app-top)+0.75rem)] z-[80] flex justify-center px-4">
           <div
             key={toast.id}
             className="flex max-w-md animate-rise items-start gap-2.5 rounded-[16px] bg-surface py-2.5 pr-4 pl-2.5 text-[14px] font-medium text-ink shadow-(--shadow-float)"

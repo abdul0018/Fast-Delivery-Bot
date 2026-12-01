@@ -88,7 +88,7 @@ export function BottomSheet({ open, onClose, children, footer, ariaLabel, classN
       {/* Panel */}
       <div
         className={cn(
-          'absolute inset-x-0 bottom-0 mx-auto flex max-h-[92dvh] max-w-lg flex-col overflow-hidden rounded-t-[24px] bg-surface',
+          'absolute inset-x-0 bottom-0 mx-auto flex max-h-[calc(92dvh-var(--app-top))] max-w-lg flex-col overflow-hidden rounded-t-[24px] bg-surface',
           closing ? 'translate-y-full transition-transform duration-200 ease-in' : 'animate-sheet-up',
           className,
         )}

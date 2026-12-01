@@ -64,7 +64,7 @@ export function Onboarding() {
   ] as const;
 
   return (
-    <div className="fixed inset-0 z-50 mx-auto flex max-w-lg flex-col bg-ground">
+    <div className="fixed inset-0 z-50 mx-auto flex max-w-lg flex-col bg-ground pt-app">
       <div className="flex items-center justify-between px-4 pt-3 pb-3">
         <Logo />
         <LanguageSwitcher compact />

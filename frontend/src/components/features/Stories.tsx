@@ -48,7 +48,7 @@ function StoryViewer({ startIndex, onClose }: { startIndex: number; onClose: () 
   }, [story.id, next, markStorySeen]);
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={t(story.title)} className="fixed inset-0 z-[70] mx-auto flex max-w-lg animate-fade-in flex-col bg-surface">
+    <div role="dialog" aria-modal="true" aria-label={t(story.title)} className="fixed inset-0 z-[70] mx-auto flex max-w-lg animate-fade-in flex-col bg-surface pt-app">
       <div className="relative min-h-0 flex-1 overflow-hidden bg-tile">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img key={story.id} src={asset(story.image)} alt="" className="size-full animate-fade-in object-cover" />

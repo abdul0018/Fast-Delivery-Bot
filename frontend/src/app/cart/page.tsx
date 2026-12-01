@@ -286,7 +286,7 @@ export default function CartPage() {
       {/* Sticky CTA — pastki navigatsiya ustida */}
       <div
         className="fixed inset-x-0 z-30 mx-auto max-w-lg bg-ground px-4 pt-2 pb-2 before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6 before:bg-gradient-to-t before:from-ground before:to-transparent"
-        style={{ bottom: 'calc(62px + max(env(safe-area-inset-bottom), 0.5rem))' }}
+        style={{ bottom: 'calc(62px + max(env(safe-area-inset-bottom), var(--app-bottom), 0.5rem))' }}
       >
         <Button size="lg" fullWidth loading={submitting} onClick={submit}>
           {submitting ? t('cart.processing') : t(ctaLabel, { price: price(cart.total) })}

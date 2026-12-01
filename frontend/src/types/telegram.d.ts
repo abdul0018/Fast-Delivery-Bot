@@ -33,6 +33,10 @@ declare global {
     setHeaderColor(color: string): void;
     setBackgroundColor(color: string): void;
     disableVerticalSwipes?(): void;
+    /** Bot API 8.0+: to'liq ekran rejimi va xavfsiz joylar (px) */
+    isFullscreen?: boolean;
+    safeAreaInset?: { top: number; bottom: number; left: number; right: number };
+    contentSafeAreaInset?: { top: number; bottom: number; left: number; right: number };
     openInvoice(url: string, callback?: (status: InvoiceStatus) => void): void;
     openTelegramLink(url: string): void;
     showAlert(message: string, callback?: () => void): void;
