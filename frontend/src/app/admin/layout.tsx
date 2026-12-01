@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { brand } from '@/config/brand';
 
 export const metadata: Metadata = {
-  title: 'MoreFish — Админ-панель',
+  title: `${brand.name} — Админ-панель`,
   robots: { index: false, follow: false },
 };
 
