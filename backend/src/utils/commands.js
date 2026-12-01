@@ -21,12 +21,16 @@ const COMMANDS = {
 };
 
 const ADMIN_COMMAND = { ru: 'Админ-панель', uz: 'Admin panel' };
+const LOGOUT_COMMAND = { ru: 'Выйти из админки', uz: 'Admin paneldan chiqish' };
 
 /** Do'kon egasi / admin menyusida qo'shimcha /admin (boshqa foydalanuvchilarga ko'rinmaydi) */
 async function setAdminCommands(telegram, chatId, lang = DEFAULT_LANGUAGE) {
   const key = lang === 'uz' ? 'uz' : 'ru';
   try {
-    await telegram.setMyCommands([...COMMANDS[key], { command: 'admin', description: ADMIN_COMMAND[key] }], {
+    const extra = [{ command: 'admin', description: ADMIN_COMMAND[key] }];
+    // Parol bilan kiriladigan do'konda — chiqish komandasi ham
+    if (config.admin.password) extra.push({ command: 'logout', description: LOGOUT_COMMAND[key] });
+    await telegram.setMyCommands([...COMMANDS[key], ...extra], {
       scope: { type: 'chat', chat_id: Number(chatId) },
     });
   } catch (error) {

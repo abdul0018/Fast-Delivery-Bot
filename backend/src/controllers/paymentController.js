@@ -7,6 +7,7 @@ const { Order } = require('../models');
 const { markOrderPaid, findOrderAwaitingReceipt, formatReceiptCaption } = require('./cartController');
 const { t } = require('../utils/i18n');
 const logger = require('../utils/logger');
+const { adminRecipients } = require('../utils/admins');
 
 const parsePayload = (payload) => {
   const match = /^order:(\d+)$/.exec(payload || '');
@@ -74,14 +75,18 @@ async function receiveReceipt(ctx) {
 
   await order.update({ receiptFileId: fileId, paymentStatus: 'pending' });
 
-  const adminChat = config.bot.adminChatId;
+  // Chek barcha adminlarga (ADMIN_CHAT_ID / egasi va parol bilan kirgan adminlar)
   const extra = { caption: formatReceiptCaption(order), parse_mode: 'HTML', ...receiptKeyboard(order.id) };
-  try {
-    if (photo) await ctx.telegram.sendPhoto(adminChat, fileId, extra);
-    else await ctx.telegram.sendDocument(adminChat, fileId, extra);
-  } catch (error) {
-    logger.error(`Chek admin'ga yuborilmadi (#${order.id}):`, error.message);
-  }
+  await Promise.all(
+    (await adminRecipients()).map(async (chatId) => {
+      try {
+        if (photo) await ctx.telegram.sendPhoto(chatId, fileId, extra);
+        else await ctx.telegram.sendDocument(chatId, fileId, extra);
+      } catch (error) {
+        logger.error(`Chek admin'ga yuborilmadi (#${order.id} → ${chatId}):`, error.message);
+      }
+    }),
+  );
   await ctx.reply(ctx.t('cardPayment.received', { id: order.id }), { parse_mode: 'HTML' });
   logger.info(`🧾 Buyurtma #${order.id}: chek qabul qilindi`);
 }

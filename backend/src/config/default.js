@@ -37,7 +37,7 @@ const config = {
     token: process.env.BOT_TOKEN,
     // Buyurtmalar tushadigan admin yoki guruh chat ID (guruh uchun "-100..." ko'rinishida)
     // Bo'sh bo'lsa — do'kon egasining shaxsiy chati (OWNER_TELEGRAM_ID)
-    adminChatId: process.env.ADMIN_CHAT_ID || OWNER_TELEGRAM_ID,
+    adminChatId: process.env.ADMIN_CHAT_ID || OWNER_TELEGRAM_ID || null,
     // Admin xabarlari tili: uz | ru
     adminLanguage: process.env.ADMIN_LANGUAGE === 'ru' ? 'ru' : 'uz',
     // Mini App manzili (Telegram faqat HTTPS qabul qiladi)
@@ -91,12 +91,13 @@ const config = {
     // Admin panelga Telegram orqali parolsiz kirish: buyurtmalar guruhi (ADMIN_CHAT_ID) a'zolari va shu ID lar
     ids: [
       ...new Set(
-        [OWNER_TELEGRAM_ID, ...(process.env.ADMIN_IDS || '').split(',')]
+        [OWNER_TELEGRAM_ID || '', ...(process.env.ADMIN_IDS || '').split(',')]
           .map((id) => id.trim())
           .filter((id) => /^\d+$/.test(id)),
       ),
     ],
-    // Ixtiyoriy: brauzerdan (Telegramsiz) kirish uchun parol. Kamida 8 belgi; bo'sh — faqat Telegram orqali
+    // Admin paroli (kamida 8 belgi): botda /admin → parol → admin bo'ladi; brauzerdan admin panelga kirish ham.
+    // Bo'sh — faqat Telegram ID / guruh orqali
     password: (process.env.ADMIN_PASSWORD || '').length >= 8 ? process.env.ADMIN_PASSWORD : '',
     // Kirish necha kun amal qiladi
     sessionDays: toInt(process.env.ADMIN_SESSION_DAYS, 30),

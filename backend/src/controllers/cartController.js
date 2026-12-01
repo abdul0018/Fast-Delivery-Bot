@@ -12,6 +12,7 @@ const { formatPrice, escapeHtml } = require('../utils/format');
 const { adminOrderKeyboard, openAppKeyboard } = require('../utils/keyboards');
 const logger = require('../utils/logger');
 const { getCard } = require('../utils/settings');
+const { adminRecipients } = require('../utils/admins');
 
 /** API javobida qaytariladigan biznes xatolik */
 class OrderError extends Error {
@@ -181,14 +182,10 @@ const loadOrder = (orderId) =>
     ],
   });
 
-/** Admin chatiga yangi buyurtma haqida xabar */
-async function notifyAdmin(order, attempt = 1) {
-  if (!config.bot.adminChatId) {
-    logger.warn(`ADMIN_CHAT_ID ko'rsatilmagan — buyurtma #${order.id} haqida xabar yuborilmadi`);
-    return;
-  }
+/** Bitta admin chatiga yangi buyurtma (tarmoq uzilsa 3 martagacha qayta urinadi) */
+async function notifyAdminChat(chatId, order, attempt = 1) {
   try {
-    const message = await bot.telegram.sendMessage(config.bot.adminChatId, formatOrderForAdmin(order, order.user, order.bumpProduct), {
+    const message = await bot.telegram.sendMessage(chatId, formatOrderForAdmin(order, order.user, order.bumpProduct), {
       parse_mode: 'HTML',
       link_preview_options: { is_disabled: true },
       ...adminOrderKeyboard(order),
@@ -196,21 +193,30 @@ async function notifyAdmin(order, attempt = 1) {
     // Aniq nuqta — Telegram lokatsiyasi sifatida (kuryer / Yandex buyurtmasi uchun qulay)
     if (order.latitude != null && order.longitude != null) {
       await bot.telegram
-        .sendLocation(config.bot.adminChatId, order.latitude, order.longitude, {
+        .sendLocation(chatId, order.latitude, order.longitude, {
           reply_parameters: { message_id: message.message_id },
         })
         .catch((error) => logger.warn(`Lokatsiya yuborilmadi (#${order.id}):`, error.message));
     }
   } catch (error) {
-    // Tarmoq uzilishi bo'lsa bir necha marta qayta urinamiz — buyurtma operatorga albatta yetib borsin.
     // Kutib turamiz (setTimeout'ni "fonda" qoldirmaymiz): Vercel javobdan keyin funksiyani to'xtatishi mumkin
-    if (attempt < 3) {
+    if (attempt < 3 && !/chat not found|blocked|deactivated/i.test(error.message)) {
       await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
-      await notifyAdmin(order, attempt + 1);
+      await notifyAdminChat(chatId, order, attempt + 1);
       return;
     }
-    logger.error(`❗ Admin'ga xabar yuborilmadi (#${order.id}) — botni guruhga qo'shganingizni tekshiring:`, error.message);
+    logger.error(`❗ Admin'ga xabar yuborilmadi (#${order.id} → ${chatId}):`, error.message);
   }
+}
+
+/** Yangi buyurtma — barcha adminlarga (ADMIN_CHAT_ID / egasi va parol bilan kirgan adminlar) */
+async function notifyAdmin(order) {
+  const recipients = await adminRecipients();
+  if (!recipients.length) {
+    logger.warn(`Admin yo'q — buyurtma #${order.id} haqida xabar yuborilmadi (botda /admin orqali kiring)`);
+    return;
+  }
+  await Promise.all(recipients.map((chatId) => notifyAdminChat(chatId, order)));
 }
 
 /** Mijozga uning tilida xabar */
@@ -253,7 +259,7 @@ async function createOrder(user, lang, payload) {
   const { items, bump = false, paymentMethod, address, phone, comment, location } = payload || {};
 
   // Production'da buyurtmalar qabul qiluvchi (admin guruh) sozlanmagan bo'lsa, buyurtma yo'qolib ketmasligi uchun qabul qilmaymiz
-  if (config.isProduction && !config.bot.adminChatId) throw new OrderError('ORDER_DESK_OFFLINE', 503);
+  if (config.isProduction && !(await adminRecipients()).length) throw new OrderError('ORDER_DESK_OFFLINE', 503);
   if (!availablePaymentMethods().includes(paymentMethod)) throw new OrderError('PAYMENT_UNAVAILABLE');
 
   // Manzil: xaritadan / geolokatsiyadan tanlangan nuqta yoki matn (kamida bittasi shart)

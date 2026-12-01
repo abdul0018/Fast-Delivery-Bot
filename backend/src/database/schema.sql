@@ -111,3 +111,6 @@ CREATE TABLE IF NOT EXISTS settings (
   created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
   updated_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+
+-- Parol bilan kirgan adminlar (botda /admin)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN NOT NULL DEFAULT false;

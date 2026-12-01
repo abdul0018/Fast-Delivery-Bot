@@ -43,7 +43,9 @@ module.exports = {
   // Hamma narsa o'zbekcha; til so'ralmaydi — xohlagan mijoz "🌐 Tilni o'zgartirish" yoki /lang bilan rus tiliga o'tadi
   defaultLanguage: 'uz',
   askLanguageOnStart: false,
-  ownerTelegramId: '5100225298',
+  // Egasi Telegram ID bilan belgilanmaydi: botda /admin → parol (ADMIN_PASSWORD, Vercel'da maxfiy) —
+  // to'g'ri kiritgan har bir kishi admin bo'ladi (buyurtmalar va cheklar unga keladi)
+  ownerTelegramId: null,
   // Aloqa ma'lumotlari berilganda shu yerga yoziladi (bo'sh bo'lsa — tugma va qator ko'rsatilmaydi)
   contacts: { phone: '', telegramUrl: '', instagramUrl: '' },
   categories: ['bread'],

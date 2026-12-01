@@ -21,6 +21,7 @@ function registerBotRoutes(bot) {
   bot.command('id', startController.chatId);
   // Admin guruhida: admin panel (mahsulotlar, narxlar, statistika) havolasi
   bot.command('admin', adminController.adminPanel);
+  bot.command('logout', adminController.logout);
 
   // Inline tugmalar
   bot.action(/^lang:(uz|ru)$/, startController.chooseLanguage);
@@ -38,6 +39,9 @@ function registerBotRoutes(bot) {
 
   // Kontakt (telefon raqam)
   bot.on(message('contact'), startController.savePhone);
+
+  // Admin paroli (/admin so'roviga javob) — boshqa matnlarni keyingi handlerlarga o'tkazadi
+  bot.on(message('text'), adminController.passwordReply);
 
   // Reply klaviatura tugmalari — ikkala tildagi matnlar ham ishlaydi
   bot.hears(allTranslations('buttons.menu'), startController.openMenu);

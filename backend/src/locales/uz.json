@@ -82,7 +82,13 @@
     "panelText": "⚙️ MoreFish admin paneli: mahsulotlar, narxlar, rasmlar, buyurtmalar va statistika.\nTugmani bosing — Telegram ichida parolsiz ochiladi.",
     "panelButton": "⚙️ Admin panelni ochish",
     "panelGroup": "⚙️ Admin panel bot bilan shaxsiy chatda ochiladi — tugmani bosing.",
-    "panelDenied": "⛔ Admin panel faqat do'kon egasi uchun.\nSizning Telegram ID: {id}"
+    "panelDenied": "⛔ Admin panel faqat do'kon egasi uchun.\nSizning Telegram ID: {id}",
+    "passwordPrompt": "🔑 Admin parolini kiriting (shu xabarga javob qilib):",
+    "passwordWrong": "❌ Parol noto'g'ri. Qayta urinish uchun /admin yuboring.",
+    "passwordLocked": "⏳ Juda ko'p urinish. 15 daqiqadan so'ng qayta urinib ko'ring.",
+    "passwordOk": "✅ Siz admin sifatida kirdingiz. Yangi buyurtmalar va to'lov cheklari endi sizga keladi.\nChiqish — /logout",
+    "loggedOut": "👋 Siz admin paneldan chiqdingiz. Buyurtmalar endi sizga kelmaydi.",
+    "notAdmin": "Siz admin emassiz. Kirish uchun — /admin"
   },
   "errors": {
     "generic": "😔 Xatolik yuz berdi. Iltimos, keyinroq urinib ko'ring.",

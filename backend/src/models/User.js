@@ -20,6 +20,8 @@ const User = sequelize.define(
     latitude: { type: DataTypes.DOUBLE, allowNull: true },
     longitude: { type: DataTypes.DOUBLE, allowNull: true },
     isBlocked: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    // Botda /admin → to'g'ri parol kiritgan foydalanuvchi: buyurtmalar va cheklar unga keladi, admin panelga kiradi
+    isAdmin: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
   },
   { tableName: 'users' },
 );

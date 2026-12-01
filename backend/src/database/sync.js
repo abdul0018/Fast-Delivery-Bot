@@ -13,6 +13,7 @@ require('../models');
 const MIGRATIONS = [
   "ALTER TYPE enum_orders_payment_method ADD VALUE IF NOT EXISTS 'card'",
   'ALTER TABLE orders ADD COLUMN IF NOT EXISTS receipt_file_id VARCHAR(255)',
+  'ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN NOT NULL DEFAULT false',
 ];
 
 async function syncDatabase({ alter = true } = {}) {
