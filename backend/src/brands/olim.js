@@ -64,7 +64,7 @@ module.exports = {
     ru: {
       start: {
         welcome:
-          'Здравствуйте, <b>{name}</b>! 👋\n\n🍞 <b>Olim Nonvoy</b> — свежий хлеб из тандыра каждый день.\nПатир и булочки с кунжутом — горячими, с доставкой по Ташкенту.\n\nНажмите кнопку ниже, чтобы открыть каталог 👇',
+          'Здравствуйте, <b>{name}</b>! 👋\n\n🍞 <b>Olim Nonvoy</b> — свежий хлеб из тандыра каждый день.\nПатир и булочки с кунжутом — горячими, с доставкой по Ташкенту.',
       },
       buttons: { menu: '🍞 Каталог', openApp: '🍞 Открыть каталог' },
       contact: { info: '🍞 <b>Olim Nonvoy</b> — свежий хлеб из тандыра каждый день.\n🚚 Доставка по Ташкенту.{phoneLine}' },
@@ -83,7 +83,7 @@ module.exports = {
     uz: {
       start: {
         welcome:
-          "Assalomu alaykum, <b>{name}</b>! 👋\n\n🍞 <b>Olim Nonvoy</b> — har kuni tandirdan yangi non.\nPatir va kunjutli bulochkalar — issiq holda, Toshkent bo'ylab yetkazib beramiz.\n\nKatalogni ochish uchun quyidagi tugmani bosing 👇",
+          "Assalomu alaykum, <b>{name}</b>! 👋\n\n🍞 <b>Olim Nonvoy</b> — har kuni tandirdan yangi non.\nPatir va kunjutli bulochkalar — issiq holda, Toshkent bo'ylab yetkazib beramiz.",
       },
       buttons: { menu: '🍞 Katalog', openApp: '🍞 Katalogni ochish' },
       contact: { info: "🍞 <b>Olim Nonvoy</b> — har kuni tandirdan yangi non.\n🚚 Toshkent bo'ylab yetkazib beramiz.{phoneLine}" },

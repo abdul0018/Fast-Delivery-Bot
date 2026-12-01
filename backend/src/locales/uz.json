@@ -5,7 +5,7 @@
     "changed": "✅ Til o'zgartirildi: O'zbekcha 🇺🇿"
   },
   "start": {
-    "welcome": "Assalomu alaykum, <b>{name}</b>! 👋\n\n🐟 <b>MoreFish</b> — ikra, baliq va go'sht delikateslari.\nDudlangan baliq, Norvegiya lososi, shaxmat rulet va forel ikrasi — Toshkent bo'ylab yetkazib beramiz.\n\nKatalogni ochish uchun quyidagi tugmani bosing 👇",
+    "welcome": "Assalomu alaykum, <b>{name}</b>! 👋\n\n🐟 <b>MoreFish</b> — ikra, baliq va go'sht delikateslari.\nDudlangan baliq, Norvegiya lososi, shaxmat rulet va forel ikrasi — Toshkent bo'ylab yetkazib beramiz.",
     "openMenu": "Katalogni ochish uchun tugmani bosing 👇"
   },
   "buttons": {
