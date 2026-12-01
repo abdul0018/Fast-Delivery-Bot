@@ -17,7 +17,7 @@ const { sequelize } = require('../database/connection');
 const { webAppAuth } = require('../middlewares/auth.middleware');
 const { SUPPORTED_LANGUAGES } = require('../utils/i18n');
 const cartController = require('../controllers/cartController');
-const { getCard } = require('../utils/settings');
+const { getCard, refreshSettings } = require('../utils/settings');
 const logger = require('../utils/logger');
 
 const router = express.Router();
@@ -50,6 +50,7 @@ router.get('/health', async (req, res) => {
 router.get(
   '/config',
   handle(async (req, res) => {
+    await refreshSettings();
     const bumpProduct = await cartController.findBumpProduct();
     res.json({
       currency: 'UZS',

@@ -11,7 +11,7 @@ const { t, DEFAULT_LANGUAGE } = require('../utils/i18n');
 const { formatPrice, escapeHtml } = require('../utils/format');
 const { adminOrderKeyboard, openAppKeyboard } = require('../utils/keyboards');
 const logger = require('../utils/logger');
-const { getCard } = require('../utils/settings');
+const { getCard, refreshSettings } = require('../utils/settings');
 const { adminRecipients } = require('../utils/admins');
 
 /** API javobida qaytariladigan biznes xatolik */
@@ -260,6 +260,8 @@ async function createOrder(user, lang, payload) {
 
   // Production'da buyurtmalar qabul qiluvchi (admin guruh) sozlanmagan bo'lsa, buyurtma yo'qolib ketmasligi uchun qabul qilmaymiz
   if (config.isProduction && !(await adminRecipients()).length) throw new OrderError('ORDER_DESK_OFFLINE', 503);
+  // Karta boshqa server nusxasida endigina saqlangan bo'lishi mumkin — tekshirishdan oldin yangilaymiz
+  await refreshSettings(paymentMethod === 'card' ? 0 : undefined);
   if (!availablePaymentMethods().includes(paymentMethod)) throw new OrderError('PAYMENT_UNAVAILABLE');
 
   // Manzil: xaritadan / geolokatsiyadan tanlangan nuqta yoki matn (kamida bittasi shart)
@@ -367,6 +369,7 @@ async function updateOrderStatus(orderId, status) {
 
 /** Mijozga: karta raqami, summa va "chek skrinshotini yuboring" */
 async function sendCardInstructions(order) {
+  await refreshSettings();
   const card = getCard();
   if (!card) return;
   await notifyUser(order.user, 'cardPayment.instructions', {

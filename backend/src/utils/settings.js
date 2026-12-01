@@ -7,14 +7,26 @@ const logger = require('./logger');
 
 const KEYS = ['cardNumber', 'cardHolder', 'cardBank'];
 const cache = { cardNumber: '', cardHolder: '', cardBank: '' };
+let loadedAt = 0;
 
 async function loadSettings() {
   try {
     const rows = await Setting.findAll({ where: { key: KEYS } });
+    for (const key of KEYS) cache[key] = '';
     for (const row of rows) cache[row.key] = row.value || '';
+    loadedAt = Date.now();
   } catch (error) {
     logger.warn('Sozlamalar o\'qilmadi:', error.message);
   }
+  return { ...cache };
+}
+
+/**
+ * Vercel'da serverning bir nechta nusxasi ishlaydi: admin bir nusxada kartani saqlasa, boshqasi buni bilmaydi.
+ * Shuning uchun kesh maxAgeMs dan eski bo'lsa bazadan qayta o'qiymiz (0 — har doim).
+ */
+async function refreshSettings(maxAgeMs = 10_000) {
+  if (Date.now() - loadedAt > maxAgeMs) await loadSettings();
   return { ...cache };
 }
 
@@ -40,4 +52,4 @@ function getCard() {
   return { number: formatCardNumber(cache.cardNumber), holder: cache.cardHolder || '', bank: cache.cardBank || '' };
 }
 
-module.exports = { loadSettings, saveSettings, getSettings, getCard, formatCardNumber, KEYS };
+module.exports = { loadSettings, refreshSettings, saveSettings, getSettings, getCard, formatCardNumber, KEYS };

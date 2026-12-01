@@ -25,7 +25,7 @@ const { sequelize } = require('../database/connection');
 const { info, login, telegramLogin, adminAuth } = require('../middlewares/admin.middleware');
 const cartController = require('../controllers/cartController');
 const bot = require('../core/bot');
-const { getSettings, saveSettings } = require('../utils/settings');
+const { getSettings, saveSettings, refreshSettings } = require('../utils/settings');
 const { TRANSITIONS } = require('../controllers/adminController');
 const logger = require('../utils/logger');
 
@@ -323,6 +323,7 @@ router.get(
 router.get(
   '/settings',
   handle(async (req, res) => {
+    await refreshSettings(0);
     res.json({ settings: getSettings() });
   }),
 );
