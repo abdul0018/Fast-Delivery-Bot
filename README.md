@@ -128,8 +128,13 @@ Bitta kod — har bir do'kon o'z boti, serveri, bazasi va Mini App manzili bilan
 
 | Brend | Bot | Mini App | Server (Render) | Baza (Neon) |
 |---|---|---|---|---|
-| MoreFish (`morefish`, standart) | @morefish_uz_bot | `/Fast-Delivery-Bot/` | `fast-del-bot-abdul0018` (`render.yaml`) | `neondb` |
-| Olim Nonvoy (`olim`) | @olim_nonvoy_bot | `/Fast-Delivery-Bot/olim/` | `olim-nonvoy-abdul0018` (`render.olim.yaml`) | `olim` |
+| MoreFish (`morefish`, standart) | @morefish_uz_bot | https://morefish-uz.vercel.app | https://morefish-uz-api.vercel.app (Vercel) | `neondb` |
+| Olim Nonvoy (`olim`) | @olim_nonvoy_bot | https://olim-nonvoy.vercel.app | https://olim-nonvoy-api.vercel.app (Vercel) | `olim` |
+
+Hosting — **Vercel** (4 ta loyiha: `morefish-uz`, `morefish-uz-api`, `olim-nonvoy`, `olim-nonvoy-api`). Server: `backend/api/index.js` →
+`src/serverless.js` (birinchi so'rovda baza va bot tayyorlanadi, production'da webhook o'zi o'rnatiladi). Render/Docker
+(`render.yaml`, `render.olim.yaml`, `src/index.js`) zaxira sifatida qoladi — ikkalasini bir vaqtda ishlatmang (bot bitta webhook'ga ega).
+GitHub Pages (`/Fast-Delivery-Bot/`, `/Fast-Delivery-Bot/olim/`) ham Vercel serverlariga ulanadi.
 
 - Backend: `BRAND=<id>` → `backend/src/brands/<id>.js` (nomi, egasi, aloqa, kategoriyalar, mahsulotlar, bot tavsifi, matnlar).
 - Frontend: `NEXT_PUBLIC_BRAND=<id>` → `frontend/src/config/brands/<id>.ts` (ranglar, logotip, rasmlar, hikoyalar, matnlar);

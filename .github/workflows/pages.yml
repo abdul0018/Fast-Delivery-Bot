@@ -1,3 +1,4 @@
+# Asosiy hosting — Vercel (morefish-uz, olim-nonvoy). GitHub Pages — zaxira nusxa, Vercel serverlariga ulanadi.
 # Mini App (frontend) ni GitHub Pages'ga joylash: https://<owner>.github.io/<repo>/ (MoreFish)
 #   va https://<owner>.github.io/<repo>/olim/ (Olim Nonvoy) — bitta kod, ikki brend
 # Bir martalik sozlash: Settings → Pages → Build and deployment → Source: "GitHub Actions".
@@ -39,7 +40,7 @@ jobs:
 
       - name: Backend URL
         if: ${{ vars.API_URL == '' }}
-        run: echo "::notice::API_URL variable not set — using the render.yaml service address https://fast-del-bot-abdul0018.onrender.com/api. If Render gave your service a different address, set the API_URL repository variable."
+        run: echo "::notice::API_URL variable not set — using the Vercel server https://morefish-uz-api.vercel.app/api"
 
       # 1) Olim Nonvoy → /<repo>/olim/ (alohida bot va server: olim-nonvoy-abdul0018)
       - name: Static export — Olim Nonvoy
@@ -51,7 +52,7 @@ jobs:
           STATIC_EXPORT: 'true'
           NEXT_PUBLIC_BRAND: olim
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}/olim
-          NEXT_PUBLIC_API_URL: ${{ vars.OLIM_API_URL || 'https://olim-nonvoy-abdul0018.onrender.com/api' }}
+          NEXT_PUBLIC_API_URL: ${{ vars.OLIM_API_URL || 'https://olim-nonvoy-api.vercel.app/api' }}
           NEXT_PUBLIC_DEV_AUTH: 'false'
 
       # 2) MoreFish → /<repo>/ (asosiy)
@@ -65,7 +66,7 @@ jobs:
           NEXT_PUBLIC_BRAND: morefish
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
           # Standart: render.yaml dagi servis manzili (Render boshqa nom bersa — API_URL o'zgaruvchisini qo'ying)
-          NEXT_PUBLIC_API_URL: ${{ vars.API_URL || 'https://fast-del-bot-abdul0018.onrender.com/api' }}
+          NEXT_PUBLIC_API_URL: ${{ vars.API_URL || 'https://morefish-uz-api.vercel.app/api' }}
           NEXT_PUBLIC_DEV_AUTH: 'false'
 
       # _next/ papkasi Jekyll tomonidan e'tiborsiz qoldirilmasligi uchun
