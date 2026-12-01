@@ -89,11 +89,15 @@ const list = (value, field) => {
   return result;
 };
 
-/** Rasm: sayt ichidagi fayl (/images/...), admin yuklagan rasm (/api/images/...) yoki https havola */
+/**
+ * Rasm: sayt ichidagi fayl (/images/... — MoreFish, /brands/<id>/... — boshqa brendlar),
+ * admin yuklagan rasm (/api/images/...) yoki https havola
+ */
 const imagePath = (value) => {
   const path = text(value, 'image', 500);
   if (!path) return null;
-  if (/^\/(images|api\/images)\//.test(path) || /^https:\/\//.test(path)) return path;
+  if (/^\/(images|brands|api\/images)\/[\w./-]+$/.test(path) && !path.includes('..')) return path;
+  if (/^https:\/\//.test(path)) return path;
   throw new InputError('INVALID_IMAGE', 'image');
 };
 
@@ -120,8 +124,14 @@ function parseProduct(body = {}, { partial = false } = {}) {
   const has = (key) => !partial || body[key] !== undefined;
   const data = {};
 
-  if (has('nameRu')) data.nameRu = text(body.nameRu, 'nameRu', 255, { required: true });
-  if (has('nameUz')) data.nameUz = text(body.nameUz, 'nameUz', 255) || data.nameRu || undefined;
+  // Nom kamida bitta tilda bo'lsin; ikkinchisi bo'sh bo'lsa — birinchisi ishlatiladi (o'zbekcha yoki ruscha admin)
+  const nameRu = text(body.nameRu, 'nameRu', 255);
+  const nameUz = text(body.nameUz, 'nameUz', 255);
+  if (has('nameRu')) {
+    if (!nameRu && !nameUz) throw new InputError('REQUIRED', 'nameRu');
+    data.nameRu = nameRu || nameUz;
+  }
+  if (has('nameUz')) data.nameUz = nameUz || nameRu || undefined;
   if (has('descriptionRu')) data.descriptionRu = text(body.descriptionRu, 'descriptionRu', 2000);
   if (has('descriptionUz')) data.descriptionUz = text(body.descriptionUz, 'descriptionUz', 2000);
   if (has('ingredientsRu')) data.ingredientsRu = list(body.ingredientsRu, 'ingredientsRu');
@@ -403,6 +413,7 @@ router.get(
     const topProducts = await select(
       `SELECT (item->>'productId')::int AS "productId",
               MAX(item->>'nameRu') AS name,
+              MAX(item->>'nameUz') AS "nameUz",
               SUM((item->>'quantity')::int)::int AS quantity,
               SUM((item->>'quantity')::int * (item->>'price')::int)::bigint AS revenue
        FROM orders, jsonb_array_elements(items) AS item

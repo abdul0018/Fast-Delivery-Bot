@@ -4,6 +4,7 @@
  * Sozlamalar: kartaga o'tkazma uchun karta (raqam, egasi, bank).
  * Raqam saqlansa — Mini App'da "Karta orqali" to'lov usuli paydo bo'ladi; bo'sh qoldirilsa — yashiriladi.
  */
+import { at } from '@/lib/adminLang';
 import { useEffect, useState } from 'react';
 import { CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -40,14 +41,14 @@ export function SettingsView() {
 
   const save = async () => {
     if (digits && digits.length !== 16) {
-      setError('Номер карты — 16 цифр');
+      setError(at('Номер карты — 16 цифр', 'Karta raqami — 16 ta raqam'));
       return;
     }
     setSaving(true);
     try {
       const saved = await adminApi.saveSettings({ cardNumber: digits, cardHolder: form.cardHolder, cardBank: form.cardBank });
       setForm({ ...saved, cardNumber: formatCard(saved.cardNumber) });
-      toast(digits ? 'Карта сохранена — оплата картой включена' : 'Оплата картой выключена');
+      toast(digits ? at('Карта сохранена — оплата картой включена', "Karta saqlandi — karta orqali to'lov yoqildi") : at('Оплата картой выключена', "Karta orqali to'lov o'chirildi"));
     } catch (err) {
       toast(adminErrorText(err), 'error');
     } finally {
@@ -57,7 +58,7 @@ export function SettingsView() {
 
   return (
     <div className="space-y-3">
-      <h1 className="text-[24px] font-semibold tracking-[-0.02em]">Настройки</h1>
+      <h1 className="text-[24px] font-semibold tracking-[-0.02em]">{at('Настройки', 'Sozlamalar')}</h1>
 
       <section className="rounded-[20px] bg-surface p-4">
         <div className="flex items-start gap-3">
@@ -65,22 +66,24 @@ export function SettingsView() {
             <CreditCard size={20} />
           </span>
           <div>
-            <h2 className="text-[17px] font-semibold">Оплата картой (перевод)</h2>
+            <h2 className="text-[17px] font-semibold">{at('Оплата картой (перевод)', "Karta orqali to'lov (o'tkazma)")}</h2>
             <p className="mt-0.5 text-[13px] text-ink-2">
-              Покупатель переводит сумму на эту карту и отправляет скриншот чека в бот. Чек придёт вам в Telegram — подтвердите или
-              отклоните.
+              {at(
+                'Покупатель переводит сумму на эту карту и отправляет скриншот чека в бот. Чек придёт вам в Telegram — подтвердите или отклоните.',
+                "Mijoz summani shu kartaga o'tkazadi va chek skrinshotini botga yuboradi. Chek sizga Telegram'da keladi — tasdiqlang yoki rad eting.",
+              )}
             </p>
           </div>
         </div>
 
         <p className={`mt-3 rounded-[12px] px-3 py-2 text-[13px] font-medium ${enabled ? 'bg-brand-soft text-brand-ink' : 'bg-tile text-ink-2'}`}>
-          {enabled ? '✓ Включено — покупатели видят «Картой» в корзине' : 'Выключено — укажите номер карты, чтобы включить'}
+          {enabled ? at('✓ Включено — покупатели видят «Картой» в корзине', "✓ Yoqilgan — mijozlar savatchada «Karta orqali»ni ko'radi") : at('Выключено — укажите номер карты, чтобы включить', "O'chirilgan — yoqish uchun karta raqamini kiriting")}
         </p>
 
         <div className="mt-4 space-y-3">
           <Input
             id="card-number"
-            label="Номер карты (Uzcard / Humo)"
+            label={at('Номер карты (Uzcard / Humo)', 'Karta raqami (Uzcard / Humo)')}
             inputMode="numeric"
             autoComplete="off"
             placeholder="8600 0000 0000 0000"
@@ -94,7 +97,7 @@ export function SettingsView() {
           />
           <Input
             id="card-holder"
-            label="Получатель (как на карте)"
+            label={at('Получатель (как на карте)', 'Qabul qiluvchi (kartadagidek)')}
             placeholder="ABDULBOSIT S."
             value={form.cardHolder}
             maxLength={60}
@@ -102,7 +105,7 @@ export function SettingsView() {
           />
           <Input
             id="card-bank"
-            label="Банк (необязательно)"
+            label={at('Банк (необязательно)', 'Bank (ixtiyoriy)')}
             placeholder="Kapitalbank"
             value={form.cardBank}
             maxLength={60}
@@ -111,7 +114,7 @@ export function SettingsView() {
         </div>
 
         <Button size="lg" fullWidth className="mt-4" loading={saving} onClick={save}>
-          Сохранить
+          {at('Сохранить', 'Saqlash')}
         </Button>
       </section>
     </div>

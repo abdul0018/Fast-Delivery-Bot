@@ -1,6 +1,7 @@
 /**
  * Admin panel API klienti: parol bilan kirish -> token (localStorage) -> "Authorization: Bearer <token>".
  */
+import { at } from '@/lib/adminLang';
 import type { Category, Localized, OrderLine, OrderStatus, PaymentMethod, PaymentStatus } from '@/types';
 import { brand } from '@/config/brand';
 
@@ -81,7 +82,8 @@ export interface AdminStats {
   };
   daily: { date: string; orders: number; revenue: number }[];
   statuses: Partial<Record<OrderStatus, number>>;
-  topProducts: { productId: number; name: string; quantity: number; revenue: number }[];
+  /** name — ruscha, nameUz — o'zbekcha nom */
+  topProducts: { productId: number; name: string; nameUz?: string | null; quantity: number; revenue: number }[];
 }
 
 export interface ShopSettings {
@@ -198,24 +200,24 @@ export const adminApi = {
 export function adminErrorText(error: unknown): string {
   const code = error instanceof AdminApiError ? error.code : 'generic';
   const messages: Record<string, string> = {
-    WRONG_PASSWORD: 'Неверный пароль',
-    TOO_MANY_ATTEMPTS: 'Слишком много попыток. Подождите 15 минут.',
-    PASSWORD_DISABLED: 'Вход по паролю выключен — откройте панель через бота командой /admin.',
-    NOT_ADMIN: 'Нет доступа: админ-панель открывается только у владельца магазина.',
-    NO_ADMIN_CHAT: 'Владелец магазина не настроен на сервере.',
-    INVALID_INIT_DATA: 'Telegram не подтвердил вход. Закройте панель и откройте снова через /admin.',
-    NOT_FOUND: 'Сервер ещё не обновлён — сделайте Manual Deploy на Render.',
-    NETWORK: 'Нет связи с сервером. Если он спал, подождите 30–50 секунд и повторите.',
-    UNAUTHORIZED: 'Сессия истекла — войдите снова.',
-    REQUIRED: 'Заполните обязательное поле',
-    INVALID_PRICE: 'Цена должна быть целым числом в сумах',
-    INVALID_CATEGORY: 'Выберите категорию',
-    INVALID_IMAGE: 'Не удалось загрузить фото (JPEG, PNG или WebP, до 3 МБ)',
-    TOO_LONG: 'Слишком длинный текст',
-    INVALID_STATUS: 'Статус уже изменён — обновите список',
-    INVALID_CARD: 'Номер карты — 16 цифр',
-    RECEIPT_UNAVAILABLE: 'Не удалось загрузить чек',
-    NOT_CARD_PAYMENT: 'Этот заказ не оплачивается картой',
+    WRONG_PASSWORD: at('Неверный пароль', "Parol noto'g'ri"),
+    TOO_MANY_ATTEMPTS: at('Слишком много попыток. Подождите 15 минут.', "Juda ko'p urinish. 15 daqiqa kuting."),
+    PASSWORD_DISABLED: at('Вход по паролю выключен — откройте панель через бота командой /admin.', "Parol bilan kirish o'chirilgan — panelni botda /admin buyrug'i bilan oching."),
+    NOT_ADMIN: at('Нет доступа: админ-панель открывается только у владельца магазина.', "Ruxsat yo'q: admin panel faqat do'kon egasi va adminlarga ochiladi."),
+    NO_ADMIN_CHAT: at('Владелец магазина не настроен на сервере.', "Serverda do'kon egasi sozlanmagan."),
+    INVALID_INIT_DATA: at('Telegram не подтвердил вход. Закройте панель и откройте снова через /admin.', 'Telegram kirishni tasdiqlamadi. Panelni yoping va /admin orqali qayta oching.'),
+    NOT_FOUND: at('Сервер ещё не обновлён — подождите немного и повторите.', "Server hali yangilanmagan — biroz kutib qayta urinib ko'ring."),
+    NETWORK: at('Нет связи с сервером. Проверьте интернет и повторите.', "Server bilan aloqa yo'q. Internetni tekshirib, qayta urinib ko'ring."),
+    UNAUTHORIZED: at('Сессия истекла — войдите снова.', 'Sessiya tugadi — qayta kiring.'),
+    REQUIRED: at('Заполните обязательное поле', "Majburiy maydonni to'ldiring"),
+    INVALID_PRICE: at('Цена должна быть целым числом в сумах', "Narx so'mda butun son bo'lishi kerak"),
+    INVALID_CATEGORY: at('Выберите категорию', 'Kategoriyani tanlang'),
+    INVALID_IMAGE: at('Не удалось загрузить фото (JPEG, PNG или WebP, до 3 МБ)', 'Rasm yuklanmadi (JPEG, PNG yoki WebP, 3 MB gacha)'),
+    TOO_LONG: at('Слишком длинный текст', 'Matn juda uzun'),
+    INVALID_STATUS: at('Статус уже изменён — обновите список', "Holat allaqachon o'zgargan — ro'yxatni yangilang"),
+    INVALID_CARD: at('Номер карты — 16 цифр', 'Karta raqami — 16 ta raqam'),
+    RECEIPT_UNAVAILABLE: at('Не удалось загрузить чек', 'Chek yuklanmadi'),
+    NOT_CARD_PAYMENT: at('Этот заказ не оплачивается картой', "Bu buyurtma karta orqali to'lanmaydi"),
   };
-  return messages[code] ?? 'Что-то пошло не так. Попробуйте ещё раз.';
+  return messages[code] ?? at('Что-то пошло не так. Попробуйте ещё раз.', "Nimadir xato ketdi. Qayta urinib ko'ring.");
 }

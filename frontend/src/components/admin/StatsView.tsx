@@ -4,6 +4,7 @@
  * Statistika: tushum (asosiy raqam) va o'tgan davr bilan taqqoslash, kunlik tushum grafigi,
  * buyurtmalar / o'rtacha chek / mijozlar, eng ko'p sotilgan mahsulotlar va holatlar bo'yicha taqsimot.
  */
+import { adminLang, at } from '@/lib/adminLang';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDownRight, ArrowUpRight, BellRing, ChevronRight, RefreshCw } from 'lucide-react';
 import { adminApi, adminErrorText, type AdminStats } from '@/lib/adminApi';
@@ -13,15 +14,16 @@ import { Chips, ListSkeleton, STATUS_LABELS, compactSom, som, useAdminToast } fr
 
 type Period = '7' | '30' | '90';
 const PERIODS: { value: Period; label: string }[] = [
-  { value: '7', label: '7 дней' },
-  { value: '30', label: '30 дней' },
-  { value: '90', label: '90 дней' },
+  { value: '7', get label() { return at('7 дней', '7 kun'); } },
+  { value: '30', get label() { return at('30 дней', '30 kun'); } },
+  { value: '90', get label() { return at('90 дней', '90 kun'); } },
 ];
 
-const MONTHS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const MONTHS_UZ = ['yan', 'fev', 'mar', 'apr', 'may', 'iyun', 'iyul', 'avg', 'sen', 'okt', 'noy', 'dek'];
 const dayLabel = (iso: string) => {
   const [, month, day] = iso.split('-').map(Number);
-  return `${day} ${MONTHS[month - 1]}`;
+  return `${day} ${(adminLang() === 'uz' ? MONTHS_UZ : MONTHS_RU)[month - 1]}`;
 };
 
 const plural = (count: number, [one, few, many]: [string, string, string]) => {
@@ -31,7 +33,7 @@ const plural = (count: number, [one, few, many]: [string, string, string]) => {
   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
   return many;
 };
-const ordersWord = (count: number) => `${count} ${plural(count, ['заказ', 'заказа', 'заказов'])}`;
+const ordersWord = (count: number) => (adminLang() === 'uz' ? `${count} ta buyurtma` : `${count} ${plural(count, ['заказ', 'заказа', 'заказов'])}`);
 
 interface Bar {
   key: string;
@@ -59,7 +61,7 @@ function toBars(daily: AdminStats['daily'], days: number): Bar[] {
 }
 
 function Delta({ current, previous }: { current: number; previous: number }) {
-  if (!previous) return <span className="text-[13px] text-ink-2">нет данных за прошлый период</span>;
+  if (!previous) return <span className="text-[13px] text-ink-2">{at('нет данных за прошлый период', "o'tgan davr uchun ma'lumot yo'q")}</span>;
   const change = Math.round(((current - previous) / previous) * 100);
   const up = change >= 0;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
@@ -67,7 +69,7 @@ function Delta({ current, previous }: { current: number; previous: number }) {
     <span className={cn('inline-flex items-center gap-0.5 text-[13px] font-medium', up ? 'text-ok' : 'text-sale')}>
       <Icon size={15} strokeWidth={2.4} />
       {up ? '+' : '−'}
-      {Math.abs(change)}% к прошлому периоду
+      {Math.abs(change)}% {at('к прошлому периоду', "o'tgan davrga nisbatan")}
     </span>
   );
 }
@@ -83,8 +85,8 @@ function RevenueChart({ bars, unit }: { bars: Bar[]; unit: string }) {
   return (
     <section className="rounded-[20px] bg-surface p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[17px] font-semibold">Выручка {unit}</h2>
-        <span className="text-[12px] text-ink-2">нажмите на столбец</span>
+        <h2 className="text-[17px] font-semibold">{at('Выручка', 'Tushum')} {unit}</h2>
+        <span className="text-[12px] text-ink-2">{at('нажмите на столбец', 'ustunni bosing')}</span>
       </div>
       {/* Tanlangan ustun ma'lumoti (tooltip o'rniga — telefonda doim ko'rinadi) */}
       <p className="mt-2 min-h-[22px] text-[14px]" aria-live="polite">
@@ -95,7 +97,7 @@ function RevenueChart({ bars, unit }: { bars: Bar[]; unit: string }) {
 
       <div className="relative mt-3">
         <span className="price absolute -top-0.5 left-0 text-[11px] text-ink-2">{compactSom(max)}</span>
-        <div className="flex h-[150px] items-end gap-[2px] border-b border-line pt-5" role="list" aria-label="Выручка по дням">
+        <div className="flex h-[150px] items-end gap-[2px] border-b border-line pt-5" role="list" aria-label={at('Выручка по дням', "Kunlar bo'yicha tushum")}>
           {bars.map((bar, index) => (
             <button
               key={bar.key}
@@ -171,12 +173,12 @@ export function StatsView({ onOpenOrders }: { onOpenOrders: () => void }) {
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1">
-          <Chips label="Период" options={PERIODS} value={period} onChange={setPeriod} />
+          <Chips label={at('Период', 'Davr')} options={PERIODS} value={period} onChange={setPeriod} />
         </div>
         <button
           type="button"
           onClick={() => load(period)}
-          aria-label="Обновить"
+          aria-label={at('Обновить', 'Yangilash')}
           className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface text-ink-2"
         >
           <RefreshCw size={16} className={cn(loading && 'animate-spin')} />
@@ -195,7 +197,9 @@ export function StatsView({ onOpenOrders }: { onOpenOrders: () => void }) {
             >
               <BellRing size={22} />
               <span className="flex-1 text-[15px] font-semibold">
-                {s.pending} {plural(s.pending, ['новый заказ ждёт', 'новых заказа ждут', 'новых заказов ждут'])} подтверждения
+                {adminLang() === 'uz'
+                  ? `${s.pending} ta yangi buyurtma tasdiqlashni kutmoqda`
+                  : `${s.pending} ${plural(s.pending, ['новый заказ ждёт', 'новых заказа ждут', 'новых заказов ждут'])} подтверждения`}
               </span>
               <ChevronRight size={20} />
             </button>
@@ -203,38 +207,42 @@ export function StatsView({ onOpenOrders }: { onOpenOrders: () => void }) {
 
           {/* Asosiy raqam */}
           <section className="rounded-[20px] bg-surface p-4">
-            <p className="text-[13px] text-ink-2">Выручка за {stats.days} дней</p>
+            <p className="text-[13px] text-ink-2">{at(`Выручка за ${stats.days} дней`, `${stats.days} kunlik tushum`)}</p>
             <p className="price mt-1 text-[34px] leading-none font-semibold tracking-[-0.02em]">
-              {formatPrice(s.revenue)} <span className="text-[20px] text-ink-2">сум</span>
+              {formatPrice(s.revenue)} <span className="text-[20px] text-ink-2">{at('сум', "so'm")}</span>
             </p>
             <p className="mt-2">
               <Delta current={s.revenue} previous={s.previousRevenue} />
             </p>
             <p className="mt-3 border-t border-line pt-3 text-[14px]">
-              <span className="text-ink-2">Сегодня:</span> <span className="price font-semibold">{som(s.todayRevenue)}</span>
+              <span className="text-ink-2">{at('Сегодня', 'Bugun')}:</span> <span className="price font-semibold">{som(s.todayRevenue)}</span>
               <span className="text-ink-2"> · {ordersWord(s.todayOrders)}</span>
             </p>
           </section>
 
-          <RevenueChart bars={bars} unit={stats.days === 90 ? 'по неделям' : 'по дням'} />
+          <RevenueChart bars={bars} unit={stats.days === 90 ? at('по неделям', "haftalar bo'yicha") : at('по дням', "kunlar bo'yicha")} />
 
           <div className="grid grid-cols-2 gap-2.5">
-            <Tile label="Заказы" value={String(s.orders)} hint={s.cancelled ? `из них отменено ${s.cancelled}` : 'без отмен'} />
-            <Tile label="Средний чек" value={compactSom(s.averageCheck)} hint={som(s.averageCheck)} />
-            <Tile label="Покупатели" value={String(s.customers)} hint="сделали заказ" />
-            <Tile label="Новые в боте" value={String(s.newUsers)} hint={`всего ${s.totalUsers}`} />
+            <Tile
+              label={at('Заказы', 'Buyurtmalar')}
+              value={String(s.orders)}
+              hint={s.cancelled ? at(`из них отменено ${s.cancelled}`, `${s.cancelled} tasi bekor qilingan`) : at('без отмен', 'bekor qilinmagan')}
+            />
+            <Tile label={at('Средний чек', "O'rtacha chek")} value={compactSom(s.averageCheck)} hint={som(s.averageCheck)} />
+            <Tile label={at('Покупатели', 'Mijozlar')} value={String(s.customers)} hint={at('сделали заказ', 'buyurtma berganlar')} />
+            <Tile label={at('Новые в боте', 'Botda yangi')} value={String(s.newUsers)} hint={at(`всего ${s.totalUsers}`, `jami ${s.totalUsers}`)} />
           </div>
 
           <section className="rounded-[20px] bg-surface p-4">
-            <h2 className="text-[17px] font-semibold">Популярные товары</h2>
+            <h2 className="text-[17px] font-semibold">{at('Популярные товары', 'Ommabop mahsulotlar')}</h2>
             {stats.topProducts.length === 0 ? (
-              <p className="mt-2 text-[14px] text-ink-2">За этот период продаж ещё нет.</p>
+              <p className="mt-2 text-[14px] text-ink-2">{at('За этот период продаж ещё нет.', "Bu davrda hali sotuvlar yo'q.")}</p>
             ) : (
               <ol className="mt-3 space-y-3.5">
                 {stats.topProducts.map((product) => (
                   <li key={product.productId}>
                     <div className="flex items-baseline justify-between gap-3 text-[14px]">
-                      <span className="min-w-0 truncate font-medium">{product.name}</span>
+                      <span className="min-w-0 truncate font-medium">{(adminLang() === 'uz' && product.nameUz) || product.name}</span>
                       <span className="price shrink-0 font-semibold">{compactSom(product.revenue)}</span>
                     </div>
                     <div className="mt-1.5 flex items-center gap-2">
@@ -244,7 +252,7 @@ export function StatsView({ onOpenOrders }: { onOpenOrders: () => void }) {
                           style={{ width: `${Math.max((product.revenue / topMax) * 100, 2)}%` }}
                         />
                       </div>
-                      <span className="price w-14 shrink-0 text-right text-[12px] text-ink-2">{product.quantity} шт</span>
+                      <span className="price w-14 shrink-0 text-right text-[12px] text-ink-2">{product.quantity} {at('шт', 'dona')}</span>
                     </div>
                   </li>
                 ))}
@@ -253,7 +261,7 @@ export function StatsView({ onOpenOrders }: { onOpenOrders: () => void }) {
           </section>
 
           <section className="rounded-[20px] bg-surface p-4">
-            <h2 className="text-[17px] font-semibold">Заказы по статусам</h2>
+            <h2 className="text-[17px] font-semibold">{at('Заказы по статусам', "Holatlar bo'yicha buyurtmalar")}</h2>
             <dl className="mt-2 divide-y divide-line">
               {STATUS_ORDER.map((status) => (
                 <div key={status} className="flex items-center justify-between py-2.5 text-[15px]">

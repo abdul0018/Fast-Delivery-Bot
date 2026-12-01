@@ -5,6 +5,7 @@
  * Rasm telefondan tanlanadi (kamera yoki galereya), yuklashdan oldin kichraytiriladi.
  * Matnlar ikki tilda: RU / UZ almashtirgich bilan.
  */
+import { adminLang, at } from '@/lib/adminLang';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Camera, ImagePlus, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
@@ -13,7 +14,7 @@ import { Switch } from '@/components/ui/Switch';
 import { AdminApiError, adminApi, adminErrorText, type AdminProduct, type ProductInput } from '@/lib/adminApi';
 import { resizeImage } from '@/lib/imageResize';
 import { asset, cn, formatPrice } from '@/lib/utils';
-import { CATEGORY_LABELS, useAdminToast } from './adminUi';
+import { categoryLabel, useAdminToast } from './adminUi';
 
 // Tez tanlash: birlik ikki tilda birdan qo'yiladi
 const UNIT_PRESETS: { ru: string; uz: string }[] = [
@@ -77,7 +78,7 @@ function Section({ title, children, aside }: { title: string; children: ReactNod
 
 function LangSwitch({ value, onChange }: { value: Lang; onChange: (lang: Lang) => void }) {
   return (
-    <div role="radiogroup" aria-label="Язык текста" className="flex rounded-[12px] bg-tile p-0.5">
+    <div role="radiogroup" aria-label={at('Язык текста', 'Matn tili')} className="flex rounded-[12px] bg-tile p-0.5">
       {(['ru', 'uz'] as const).map((lang) => (
         <button
           key={lang}
@@ -121,7 +122,7 @@ interface ProductEditorProps {
 export function ProductEditor({ product, categories, defaultCategory, onClose, onSaved, onDeleted }: ProductEditorProps) {
   const toast = useAdminToast();
   const [form, setForm] = useState<FormState>(() => fromProduct(product, defaultCategory));
-  const [lang, setLang] = useState<Lang>('ru');
+  const [lang, setLang] = useState<Lang>(adminLang());
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -150,7 +151,7 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
       const path = await adminApi.uploadImage(blob);
       set('image', path);
     } catch (error) {
-      toast(error instanceof AdminApiError ? adminErrorText(error) : 'Не удалось открыть фото. Выберите JPEG или PNG.', 'error');
+      toast(error instanceof AdminApiError ? adminErrorText(error) : at('Не удалось открыть фото. Выберите JPEG или PNG.', 'Rasm ochilmadi. JPEG yoki PNG tanlang.'), 'error');
     } finally {
       setUploading(false);
       if (fileInput.current) fileInput.current.value = '';
@@ -159,19 +160,19 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
 
   const validate = () => {
     const next: typeof errors = {};
-    if (!form.name.ru.trim()) next.name = 'Введите название на русском';
+    if (!form.name.ru.trim() && !form.name.uz.trim()) next.name = at('Введите название', 'Nomini kiriting');
     const price = toAmount(form.price);
-    if (price == null) next.price = 'Укажите цену';
+    if (price == null) next.price = at('Укажите цену', 'Narxni kiriting');
     const oldPrice = toAmount(form.oldPrice);
-    if (oldPrice != null && price != null && oldPrice <= price) next.oldPrice = 'Старая цена должна быть больше новой';
+    if (oldPrice != null && price != null && oldPrice <= price) next.oldPrice = at('Старая цена должна быть больше новой', "Eski narx yangisidan katta bo'lishi kerak");
     setErrors(next);
-    if (next.name) setLang('ru');
+    if (next.name) setLang(adminLang());
     return Object.keys(next).length === 0;
   };
 
   const save = async () => {
     if (!validate()) {
-      toast('Проверьте выделенные поля', 'error');
+      toast(at('Проверьте выделенные поля', 'Belgilangan maydonlarni tekshiring'), 'error');
       return;
     }
     const input: ProductInput = {
@@ -194,7 +195,7 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
     setSaving(true);
     try {
       const saved = isNew ? await adminApi.createProduct(input) : await adminApi.updateProduct(product.id, input);
-      toast(isNew ? 'Товар добавлен' : 'Изменения сохранены');
+      toast(isNew ? at('Товар добавлен', "Mahsulot qo'shildi") : at('Изменения сохранены', 'O‘zgarishlar saqlandi'));
       onSaved(saved);
     } catch (error) {
       toast(adminErrorText(error), 'error');
@@ -205,11 +206,16 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
 
   const remove = async () => {
     if (!product) return;
-    if (!window.confirm(`Удалить «${product.name.ru}»? Это нельзя отменить.\n\nЧтобы временно убрать товар, лучше выключите «Показывать в каталоге».`)) return;
+    const name = product.name[adminLang()] || product.name.ru;
+    const question = at(
+      `Удалить «${name}»? Это нельзя отменить.\n\nЧтобы временно убрать товар, лучше выключите «Показывать в каталоге».`,
+      `«${name}» o'chirilsinmi? Buni qaytarib bo'lmaydi.\n\nMahsulotni vaqtincha olib tashlash uchun «Katalogda ko'rsatish»ni o'chirgan ma'qul.`,
+    );
+    if (!window.confirm(question)) return;
     setDeleting(true);
     try {
       await adminApi.deleteProduct(product.id);
-      toast('Товар удалён');
+      toast(at('Товар удалён', "Mahsulot o'chirildi"));
       onDeleted(product.id);
     } catch (error) {
       toast(adminErrorText(error), 'error');
@@ -223,12 +229,12 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={isNew ? 'Новый товар' : 'Редактирование товара'} className="fixed inset-0 z-[70] flex flex-col bg-ground pt-app">
+    <div role="dialog" aria-modal="true" aria-label={isNew ? at('Новый товар', 'Yangi mahsulot') : at('Редактирование товара', 'Mahsulotni tahrirlash')} className="fixed inset-0 z-[70] flex flex-col bg-ground pt-app">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line bg-ground px-2">
-        <button type="button" onClick={onClose} aria-label="Закрыть" className="flex size-11 items-center justify-center rounded-[12px] text-ink hover:bg-tile">
+        <button type="button" onClick={onClose} aria-label={at('Закрыть', 'Yopish')} className="flex size-11 items-center justify-center rounded-[12px] text-ink hover:bg-tile">
           <X size={22} />
         </button>
-        <h2 className="min-w-0 flex-1 truncate text-[17px] font-semibold">{isNew ? 'Новый товар' : form.name.ru || 'Товар'}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-[17px] font-semibold">{isNew ? at('Новый товар', 'Yangi mahsulot') : form.name[adminLang()] || form.name.ru || form.name.uz || at('Товар', 'Mahsulot')}</h2>
       </header>
 
       <div className="flex-1 overflow-y-auto overscroll-contain">
@@ -247,7 +253,7 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
                 type="button"
                 onClick={() => fileInput.current?.click()}
                 disabled={uploading}
-                aria-label="Выбрать фото"
+                aria-label={at('Выбрать фото', 'Rasm tanlash')}
                 className="relative size-28 shrink-0 overflow-hidden rounded-[16px] bg-tile text-ink-2"
               >
                 {form.image ? (
@@ -256,7 +262,7 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
                 ) : (
                   <span className="flex size-full flex-col items-center justify-center gap-1 text-[12px]">
                     <ImagePlus size={26} />
-                    Фото
+                    {at('Фото', 'Rasm')}
                   </span>
                 )}
                 {uploading && (
@@ -266,21 +272,21 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
                 )}
               </button>
               <div className="min-w-0 flex-1 space-y-2">
-                <p className="text-[13px] text-ink-2">Квадратное фото смотрится лучше всего. Можно снять на камеру.</p>
+                <p className="text-[13px] text-ink-2">{at('Квадратное фото смотрится лучше всего. Можно снять на камеру.', "Kvadrat rasm eng chiroyli ko'rinadi. Kamerada suratga olsa ham bo'ladi.")}</p>
                 <Button variant="secondary" size="sm" onClick={() => fileInput.current?.click()} loading={uploading}>
                   <Camera size={16} />
-                  {form.image ? 'Заменить фото' : 'Загрузить фото'}
+                  {form.image ? at('Заменить фото', 'Rasmni almashtirish') : at('Загрузить фото', 'Rasm yuklash')}
                 </Button>
               </div>
             </div>
           </section>
 
           {/* Narx */}
-          <Section title="Цена">
+          <Section title={at('Цена', 'Narx')}>
             <div className="grid grid-cols-2 gap-3">
               <Input
                 id="price"
-                label="Цена, сум *"
+                label={at('Цена, сум *', "Narx, so'm *")}
                 inputMode="numeric"
                 placeholder="350 000"
                 value={form.price}
@@ -289,16 +295,16 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
               />
               <Input
                 id="old-price"
-                label="Старая цена"
+                label={at('Старая цена', 'Eski narx')}
                 inputMode="numeric"
-                placeholder="для скидки"
+                placeholder={at('для скидки', 'chegirma uchun')}
                 value={form.oldPrice}
                 error={errors.oldPrice}
                 onChange={(event) => priceInput('oldPrice', event.target.value)}
               />
             </div>
             <div>
-              <p className="mb-1.5 text-[13px] font-medium text-ink-2">Цена за</p>
+              <p className="mb-1.5 text-[13px] font-medium text-ink-2">{at('Цена за', 'Narx birligi')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {UNIT_PRESETS.map((preset) => {
                   const active = form.unit.ru === preset.ru;
@@ -313,20 +319,20 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
                         active ? 'bg-ink text-white' : 'bg-tile text-ink',
                       )}
                     >
-                      {preset.ru}
+                      {preset[adminLang()]}
                     </button>
                   );
                 })}
               </div>
               <div className="mt-2 grid grid-cols-2 gap-3">
-                <Input id="unit-ru" aria-label="Единица на русском" placeholder="Своя: 4 шт" value={form.unit.ru} onChange={(event) => setLocalized('unit', event.target.value, 'ru')} />
-                <Input id="unit-uz" aria-label="Единица на узбекском" placeholder="O'zbekcha: 4 dona" value={form.unit.uz} onChange={(event) => setLocalized('unit', event.target.value, 'uz')} />
+                <Input id="unit-ru" aria-label={at('Единица на русском', 'Birlik ruscha')} placeholder={at('Своя: 4 шт', 'Ruscha: 4 шт')} value={form.unit.ru} onChange={(event) => setLocalized('unit', event.target.value, 'ru')} />
+                <Input id="unit-uz" aria-label={at('Единица на узбекском', "Birlik o'zbekcha")} placeholder="O'zbekcha: 4 dona" value={form.unit.uz} onChange={(event) => setLocalized('unit', event.target.value, 'uz')} />
               </div>
             </div>
           </Section>
 
           {/* Kategoriya */}
-          <Section title="Категория">
+          <Section title={at('Категория', 'Kategoriya')}>
             <div className="flex flex-wrap gap-1.5">
               {categories.map((id) => (
                 <button
@@ -339,18 +345,17 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
                     form.category === id ? 'bg-ink text-white' : 'bg-tile text-ink',
                   )}
                 >
-                  {CATEGORY_LABELS[id] ?? id}
+                  {categoryLabel(id)}
                 </button>
               ))}
             </div>
           </Section>
 
           {/* Matnlar */}
-          <Section title="Описание" aside={<LangSwitch value={lang} onChange={setLang} />}>
+          <Section title={at('Описание', 'Tavsif')} aside={<LangSwitch value={lang} onChange={setLang} />}>
             <Input
               id="name"
-              label={lang === 'ru' ? 'Название *' : 'Nomi (o‘zbekcha)'}
-              placeholder={lang === 'ru' ? 'Лосось юкола' : 'Losos yukola'}
+              label={lang === 'ru' ? at('Название (рус.) *', 'Nomi (ruscha) *') : at('Название (узб.) *', "Nomi (o'zbekcha) *")}
               value={form.name[lang]}
               error={lang === 'ru' ? errors.name : undefined}
               onChange={(event) => {
@@ -361,40 +366,42 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
             <Textarea
               id="description"
               rows={4}
-              label={lang === 'ru' ? 'Описание' : 'Tavsif'}
-              placeholder={lang === 'ru' ? 'Вкус, происхождение, как подавать…' : "Ta'mi, kelib chiqishi…"}
+              label={lang === 'ru' ? at('Описание (рус.)', 'Tavsif (ruscha)') : at('Описание (узб.)', "Tavsif (o'zbekcha)")}
+              placeholder={lang === 'ru' ? 'Вкус, состав, как подавать…' : "Ta'mi, tarkibi, qanday tortiladi…"}
               value={form.description[lang]}
               onChange={(event) => setLocalized('description', event.target.value)}
             />
             <Input
               id="ingredients"
-              label={lang === 'ru' ? 'Состав / особенности (через запятую)' : 'Tarkibi (vergul bilan)'}
-              placeholder={lang === 'ru' ? 'Лосось, соль, сахар' : 'Losos, tuz, shakar'}
+              label={lang === 'ru' ? at('Состав / особенности (через запятую)', 'Tarkibi, ruscha (vergul bilan)') : at('Состав, узб. (через запятую)', 'Tarkibi (vergul bilan)')}
               value={form.ingredients[lang]}
               onChange={(event) => setLocalized('ingredients', event.target.value)}
             />
             {lang === 'ru' && !form.name.uz && (
-              <p className="text-[13px] text-ink-2">Узбекский текст можно не заполнять — покупатели увидят русский.</p>
+              <p className="text-[13px] text-ink-2">{at('Узбекский текст можно не заполнять — покупатели увидят русский.', "O'zbekcha matnni to'ldirmasangiz ham bo'ladi — mijozlar ruschasini ko'radi.")}</p>
+            )}
+            {lang === 'uz' && !form.name.ru && (
+              <p className="text-[13px] text-ink-2">{at('Русский текст можно не заполнять — покупатели увидят узбекский.', "Ruscha matnni to'ldirmasangiz ham bo'ladi — mijozlar o'zbekchasini ko'radi.")}</p>
             )}
           </Section>
 
           {/* Ko'rinish */}
-          <Section title="Показ">
+          <Section title={at('Показ', "Ko'rinish")}>
             <ToggleRow
-              title="Показывать в каталоге"
-              text="Выключите, если товара временно нет"
+              title={at('Показывать в каталоге', "Katalogda ko'rsatish")}
+              text={at('Выключите, если товара временно нет', "Mahsulot vaqtincha bo'lmasa, o'chiring")}
               checked={form.isActive}
               onChange={(value) => set('isActive', value)}
             />
             <ToggleRow
-              title="Предложение в корзине"
-              text="Предлагается добавить к заказу (только один товар)"
+              title={at('Предложение в корзине', 'Savatchadagi taklif')}
+              text={at('Предлагается добавить к заказу (только один товар)', "Buyurtmaga qo'shish taklif qilinadi (faqat bitta mahsulot)")}
               checked={form.isUpsell}
               onChange={(value) => set('isUpsell', value)}
             />
             <Input
               id="sort-order"
-              label="Порядок в списке (меньше — выше)"
+              label={at('Порядок в списке (меньше — выше)', "Ro'yxatdagi tartib (kichigi — yuqorida)")}
               inputMode="numeric"
               value={form.sortOrder}
               onChange={(event) => set('sortOrder', event.target.value.replace(/[^\d-]/g, '').slice(0, 6))}
@@ -409,7 +416,7 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
               className="flex h-12 w-full items-center justify-center gap-2 rounded-[16px] text-[15px] font-semibold text-sale hover:bg-surface disabled:opacity-50"
             >
               <Trash2 size={18} />
-              Удалить товар
+              {at('Удалить товар', "Mahsulotni o'chirish")}
             </button>
           )}
         </div>
@@ -418,7 +425,7 @@ export function ProductEditor({ product, categories, defaultCategory, onClose, o
       <div className="absolute inset-x-0 bottom-0 border-t border-line bg-ground px-4 pt-3 pb-safe">
         <div className="mx-auto max-w-2xl pb-2">
           <Button size="lg" fullWidth loading={saving} disabled={uploading} onClick={save}>
-            {isNew ? 'Добавить товар' : 'Сохранить'}
+            {isNew ? at('Добавить товар', "Mahsulot qo'shish") : at('Сохранить', 'Saqlash')}
           </Button>
         </div>
       </div>

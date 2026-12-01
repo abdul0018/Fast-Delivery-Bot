@@ -5,6 +5,7 @@
  * Asosiy yo'l — parolsiz, Telegram orqali: botda /admin → panel Telegram ichida avtomatik kiradi.
  * Parol (ADMIN_PASSWORD) faqat serverda yoqilgan bo'lsa ko'rsatiladi.
  */
+import { at } from '@/lib/adminLang';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Eye, EyeOff, LockKeyhole, Send } from 'lucide-react';
 import { Logo } from '@/components/layout/Header';
@@ -50,7 +51,7 @@ export function LoginScreen({ onLogin, telegramError }: { onLogin: () => void; t
       <div className="w-full max-w-sm rounded-[24px] bg-surface p-6">
         <div className="flex flex-col items-center text-center">
           <Logo size="lg" />
-          <p className="mt-1 text-[15px] text-ink-2">Админ-панель</p>
+          <p className="mt-1 text-[15px] text-ink-2">{at('Админ-панель', 'Admin panel')}</p>
         </div>
 
         {telegramError && (
@@ -60,13 +61,14 @@ export function LoginScreen({ onLogin, telegramError }: { onLogin: () => void; t
         )}
 
         <div className="mt-6 text-center">
-          <p className="text-[15px] font-medium">Вход без пароля — через Telegram</p>
+          <p className="text-[15px] font-medium">{at('Вход без пароля — через Telegram', 'Parolsiz kirish — Telegram orqali')}</p>
           <p className="mt-1 text-[14px] text-ink-2">
-            Откройте бота и отправьте <b className="text-ink">/admin</b> — панель откроется прямо в Telegram.
+            {at('Откройте бота и отправьте', 'Botni oching va')} <b className="text-ink">/admin</b>{' '}
+            {at('— панель откроется прямо в Telegram.', "yuboring — panel Telegram ichida ochiladi.")}
           </p>
           <a href={botLink} className={buttonClasses({ size: 'lg', fullWidth: true, className: 'mt-4' })}>
             <Send size={18} />
-            Открыть в Telegram
+            {at('Открыть в Telegram', "Telegram'da ochish")}
           </a>
         </div>
 
@@ -76,7 +78,7 @@ export function LoginScreen({ onLogin, telegramError }: { onLogin: () => void; t
               <Input
                 id="admin-password"
                 type={visible ? 'text' : 'password'}
-                label="Или по паролю"
+                label={at('Или по паролю', 'Yoki parol bilan')}
                 icon={<LockKeyhole size={14} strokeWidth={2} />}
                 autoComplete="current-password"
                 value={password}
@@ -90,14 +92,14 @@ export function LoginScreen({ onLogin, telegramError }: { onLogin: () => void; t
               <button
                 type="button"
                 onClick={() => setVisible((value) => !value)}
-                aria-label={visible ? 'Скрыть пароль' : 'Показать пароль'}
+                aria-label={visible ? at('Скрыть пароль', 'Parolni yashirish') : at('Показать пароль', "Parolni ko'rsatish")}
                 className="absolute top-[30px] right-1.5 flex size-10 items-center justify-center rounded-[12px] text-ink-2"
               >
                 {visible ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
             <Button type="submit" variant="secondary" size="lg" fullWidth loading={loading} disabled={!password} className="mt-3">
-              Войти
+              {at('Войти', 'Kirish')}
             </Button>
           </form>
         )}

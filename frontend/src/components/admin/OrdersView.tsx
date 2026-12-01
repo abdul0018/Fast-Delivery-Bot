@@ -4,6 +4,7 @@
  * Buyurtmalar: holat bo'yicha filtr, mijoz (Telegram, telefon), manzil + xarita, mahsulotlar,
  * holatni o'zgartirish tugmalari (mijozga Telegram'da xabar boradi).
  */
+import { adminLang, at } from '@/lib/adminLang';
 import { useCallback, useEffect, useState } from 'react';
 import { ClipboardList, CreditCard, MapPin, MessageSquareText, Phone, Receipt, RefreshCw, Send } from 'lucide-react';
 import { adminApi, adminErrorText, type AdminOrder } from '@/lib/adminApi';
@@ -13,12 +14,12 @@ import { Chips, EmptyState, ListSkeleton, STATUS_ACTIONS, STATUS_LABELS, som, us
 
 type Filter = 'all' | OrderStatus;
 const FILTERS: { value: Filter; label: string }[] = [
-  { value: 'all', label: 'Все' },
-  { value: 'new', label: 'Новые' },
-  { value: 'confirmed', label: 'Готовятся' },
-  { value: 'delivering', label: 'В пути' },
-  { value: 'completed', label: 'Доставлены' },
-  { value: 'cancelled', label: 'Отменены' },
+  { value: 'all', get label() { return at('Все', 'Barchasi'); } },
+  { value: 'new', get label() { return at('Новые', 'Yangi'); } },
+  { value: 'confirmed', get label() { return at('Готовятся', 'Tayyorlanmoqda'); } },
+  { value: 'delivering', get label() { return at('В пути', "Yo'lda"); } },
+  { value: 'completed', get label() { return at('Доставлены', 'Yetkazilgan'); } },
+  { value: 'cancelled', get label() { return at('Отменены', 'Bekor qilingan'); } },
 ];
 const PAGE = 20;
 
@@ -30,13 +31,17 @@ const STATUS_STYLE: Record<OrderStatus, string> = {
   cancelled: 'bg-tile text-ink-2 line-through',
 };
 
-const PAYMENT_LABELS: Record<string, string> = { cash: 'наличные', card: 'картой', payme_click: 'Payme / Click' };
+const PAYMENT_LABELS: Record<string, string> = {
+  get cash() { return at('наличные', 'naqd'); },
+  get card() { return at('картой', 'karta orqali'); },
+  payme_click: 'Payme / Click',
+};
 
 /** Kartaga o'tkazma holati */
 function cardPaymentState(order: AdminOrder): { text: string; tone: 'wait' | 'review' | 'ok' | 'bad' } {
-  if (order.paymentStatus === 'paid') return { text: 'Оплата подтверждена', tone: 'ok' };
-  if (order.paymentStatus === 'failed') return { text: 'Чек отклонён — ждём новый', tone: 'bad' };
-  return order.hasReceipt ? { text: 'Чек получен — проверьте', tone: 'review' } : { text: 'Ждём чек от клиента', tone: 'wait' };
+  if (order.paymentStatus === 'paid') return { text: at('Оплата подтверждена', "To'lov tasdiqlangan"), tone: 'ok' };
+  if (order.paymentStatus === 'failed') return { text: at('Чек отклонён — ждём новый', 'Chek rad etildi — yangisini kutamiz'), tone: 'bad' };
+  return order.hasReceipt ? { text: at('Чек получен — проверьте', 'Chek keldi — tekshiring'), tone: 'review' } : { text: at('Ждём чек от клиента', 'Mijozdan chek kutilmoqda'), tone: 'wait' };
 }
 
 function CardPaymentBlock({ order, onChange }: { order: AdminOrder; onChange: (order: AdminOrder) => void }) {
@@ -62,12 +67,15 @@ function CardPaymentBlock({ order, onChange }: { order: AdminOrder; onChange: (o
   };
 
   const review = async (approve: boolean) => {
-    if (!approve && !window.confirm(`Отклонить оплату заказа №${order.id}? Клиент получит сообщение и сможет отправить чек ещё раз.`)) return;
+    if (!approve && !window.confirm(at(
+          `Отклонить оплату заказа №${order.id}? Клиент получит сообщение и сможет отправить чек ещё раз.`,
+          `${order.id}-buyurtma to'lovini rad etasizmi? Mijozga xabar boradi va u chekni qayta yuborishi mumkin.`,
+        ))) return;
     setBusy(approve ? 'approve' : 'decline');
     try {
       const updated = await adminApi.reviewPayment(order.id, approve);
       onChange({ ...order, ...updated, customer: order.customer, phone: order.phone, comment: order.comment });
-      toast(approve ? `Оплата заказа №${order.id} подтверждена` : `Оплата заказа №${order.id} отклонена`);
+      toast(approve ? at(`Оплата заказа №${order.id} подтверждена`, `${order.id}-buyurtma to'lovi tasdiqlandi`) : at(`Оплата заказа №${order.id} отклонена`, `${order.id}-buyurtma to'lovi rad etildi`));
     } catch (error) {
       toast(adminErrorText(error), 'error');
     } finally {
@@ -89,13 +97,13 @@ function CardPaymentBlock({ order, onChange }: { order: AdminOrder; onChange: (o
           className="mt-2 flex h-10 items-center gap-2 rounded-[12px] bg-surface px-3.5 text-[14px] font-semibold disabled:opacity-60"
         >
           <Receipt size={16} />
-          {loadingReceipt ? 'Загружаем чек…' : 'Показать чек'}
+          {loadingReceipt ? at('Загружаем чек…', 'Chek yuklanmoqda…') : at('Показать чек', "Chekni ko'rsatish")}
         </button>
       )}
       {receipt && (
         // eslint-disable-next-line @next/next/no-img-element
         <a href={receipt} target="_blank" rel="noreferrer">
-          <img src={receipt} alt={`Чек по заказу №${order.id}`} className="mt-2 max-h-[420px] w-full rounded-[12px] bg-surface object-contain" />
+          <img src={receipt} alt={at(`Чек по заказу №${order.id}`, `${order.id}-buyurtma cheki`)} className="mt-2 max-h-[420px] w-full rounded-[12px] bg-surface object-contain" />
         </a>
       )}
       {order.paymentStatus !== 'paid' && order.status !== 'cancelled' && (
@@ -107,7 +115,7 @@ function CardPaymentBlock({ order, onChange }: { order: AdminOrder; onChange: (o
             className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[14px] bg-ok text-[15px] font-semibold text-white disabled:opacity-50"
           >
             {busy === 'approve' && <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />}
-            Оплата пришла
+            {at('Оплата пришла', "To'lov keldi")}
           </button>
           <button
             type="button"
@@ -116,7 +124,7 @@ function CardPaymentBlock({ order, onChange }: { order: AdminOrder; onChange: (o
             className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[14px] bg-surface text-[15px] font-semibold text-sale disabled:opacity-50"
           >
             {busy === 'decline' && <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />}
-            Отклонить
+            {at('Отклонить', 'Rad etish')}
           </button>
         </div>
       )}
@@ -124,12 +132,18 @@ function CardPaymentBlock({ order, onChange }: { order: AdminOrder; onChange: (o
   );
 }
 
+const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+
 const formatTime = (iso: string) => {
   const date = new Date(iso);
   const today = new Date();
   const time = date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-  if (date.toDateString() === today.toDateString()) return `сегодня, ${time}`;
-  return `${date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}, ${time}`;
+  if (date.toDateString() === today.toDateString()) return `${at('сегодня', 'bugun')}, ${time}`;
+  // Brauzerlarda o'zbekcha oy nomlari yo'q ("M11") — o'zimiz yozamiz
+  const day = adminLang() === 'uz'
+    ? `${date.getDate()}-${UZ_MONTHS[date.getMonth()]}`
+    : date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+  return `${day}, ${time}`;
 };
 
 function OrderCard({ order, onChange }: { order: AdminOrder; onChange: (order: AdminOrder) => void }) {
@@ -137,12 +151,12 @@ function OrderCard({ order, onChange }: { order: AdminOrder; onChange: (order: A
   const [busy, setBusy] = useState<OrderStatus | null>(null);
 
   const changeStatus = async (status: OrderStatus) => {
-    if (status === 'cancelled' && !window.confirm(`Отменить заказ №${order.id}? Покупатель получит уведомление.`)) return;
+    if (status === 'cancelled' && !window.confirm(at(`Отменить заказ №${order.id}? Покупатель получит уведомление.`, `${order.id}-buyurtmani bekor qilasizmi? Mijozga xabar boradi.`))) return;
     setBusy(status);
     try {
       const updated = await adminApi.updateOrderStatus(order.id, status);
       onChange({ ...order, ...updated, customer: order.customer, phone: order.phone, comment: order.comment });
-      toast(`Заказ №${order.id}: ${STATUS_LABELS[status].toLowerCase()}`);
+      toast(`${at('Заказ №', 'Buyurtma #')}${order.id}: ${STATUS_LABELS[status].toLowerCase()}`);
     } catch (error) {
       toast(adminErrorText(error), 'error');
     } finally {
@@ -160,7 +174,7 @@ function OrderCard({ order, onChange }: { order: AdminOrder; onChange: (order: A
     <article className="rounded-[20px] bg-surface p-4">
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-[17px] font-semibold">Заказ №{order.id}</h3>
+          <h3 className="text-[17px] font-semibold">{at('Заказ №', 'Buyurtma #')}{order.id}</h3>
           <p className="text-[13px] text-ink-2">{formatTime(order.createdAt)}</p>
         </div>
         <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold', STATUS_STYLE[order.status])}>
@@ -172,11 +186,11 @@ function OrderCard({ order, onChange }: { order: AdminOrder; onChange: (order: A
         {order.items.map((item) => (
           <li key={item.productId} className="flex justify-between gap-3">
             <span className="min-w-0">
-              {item.nameRu}
+              {(adminLang() === 'uz' ? item.nameUz : item.nameRu) || item.nameRu || item.nameUz}
               <span className="text-ink-2">
                 {' '}
                 × {item.quantity}
-                {item.unitRu ? ` (${item.unitRu})` : ''}
+                {(adminLang() === 'uz' ? item.unitUz : item.unitRu) ? ` (${adminLang() === 'uz' ? item.unitUz : item.unitRu})` : ''}
               </span>
             </span>
             <span className="price shrink-0">{formatPrice(item.price * item.quantity)}</span>
@@ -184,12 +198,12 @@ function OrderCard({ order, onChange }: { order: AdminOrder; onChange: (order: A
         ))}
         {order.bumpPrice > 0 && (
           <li className="flex justify-between gap-3 text-ink-2">
-            <span>Доп. предложение</span>
+            <span>{at('Доп. предложение', "Qo'shimcha taklif")}</span>
             <span className="price">{formatPrice(order.bumpPrice)}</span>
           </li>
         )}
         <li className="flex justify-between gap-3 pt-1 text-[15px] font-semibold">
-          <span>Итого · {PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod}</span>
+          <span>{at('Итого', 'Jami')} · {PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod}</span>
           <span className="price">{som(order.total)}</span>
         </li>
       </ul>
@@ -199,7 +213,7 @@ function OrderCard({ order, onChange }: { order: AdminOrder; onChange: (order: A
           <p className="flex items-center gap-2">
             <Send size={15} className="shrink-0 text-ink-2" />
             <span className="min-w-0 truncate">
-              {customer.name ?? 'Покупатель'}
+              {customer.name ?? at('Покупатель', 'Mijoz')}
               {customer.username && (
                 <a href={`https://t.me/${customer.username}`} target="_blank" rel="noreferrer" className="ml-1.5 font-medium text-brand">
                   @{customer.username}
@@ -220,7 +234,7 @@ function OrderCard({ order, onChange }: { order: AdminOrder; onChange: (order: A
             {order.address}
             {mapUrl && (
               <a href={mapUrl} target="_blank" rel="noreferrer" className="ml-1.5 font-medium whitespace-nowrap text-brand">
-                Карта →
+                {at('Карта', 'Xarita')} →
               </a>
             )}
           </span>
@@ -290,23 +304,23 @@ export function OrdersView() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[24px] font-semibold tracking-[-0.02em]">Заказы</h1>
+        <h1 className="text-[24px] font-semibold tracking-[-0.02em]">{at('Заказы', 'Buyurtmalar')}</h1>
         <button
           type="button"
           onClick={() => load(0)}
           className="flex h-10 items-center gap-1.5 rounded-[14px] bg-surface px-3.5 text-[14px] font-medium text-ink"
         >
           <RefreshCw size={16} className={cn(loading && 'animate-spin')} />
-          Обновить
+          {at('Обновить', 'Yangilash')}
         </button>
       </div>
 
-      <Chips label="Статус" options={FILTERS} value={filter} onChange={setFilter} />
+      <Chips label={at('Статус', 'Holat')} options={FILTERS} value={filter} onChange={setFilter} />
 
       {!orders ? (
         <ListSkeleton rows={3} height="h-56" />
       ) : orders.length === 0 ? (
-        <EmptyState icon={<ClipboardList size={26} />} title="Заказов нет" text={filter === 'all' ? 'Новые заказы появятся здесь' : 'С этим статусом заказов нет'} />
+        <EmptyState icon={<ClipboardList size={26} />} title={at('Заказов нет', "Buyurtmalar yo'q")} text={filter === 'all' ? at('Новые заказы появятся здесь', 'Yangi buyurtmalar shu yerda paydo bo‘ladi') : at('С этим статусом заказов нет', "Bu holatda buyurtmalar yo'q")} />
       ) : (
         <>
           <div className="space-y-2.5">
@@ -325,7 +339,7 @@ export function OrdersView() {
               onClick={() => load(orders.length)}
               className="h-12 w-full rounded-[16px] bg-surface text-[15px] font-semibold disabled:opacity-50"
             >
-              Показать ещё ({total - orders.length})
+              {at('Показать ещё', "Yana ko'rsatish")} ({total - orders.length})
             </button>
           )}
         </>
