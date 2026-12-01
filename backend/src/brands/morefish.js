@@ -174,6 +174,9 @@ const products = [
 module.exports = {
   id: 'morefish',
   shopName: 'MoreFish',
+  // Standart til — rus; /start da til so'raladi
+  defaultLanguage: 'ru',
+  askLanguageOnStart: true,
   // Do'kon egasi: buyurtmalar shu chatga keladi va admin panelga parolsiz kiradi
   ownerTelegramId: '5100225298',
   contacts: {

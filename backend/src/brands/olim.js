@@ -40,6 +40,9 @@ const products = [
 module.exports = {
   id: 'olim',
   shopName: 'Olim Nonvoy',
+  // Hamma narsa o'zbekcha; til so'ralmaydi — xohlagan mijoz "🌐 Tilni o'zgartirish" yoki /lang bilan rus tiliga o'tadi
+  defaultLanguage: 'uz',
+  askLanguageOnStart: false,
   ownerTelegramId: '5100225298',
   // Aloqa ma'lumotlari berilganda shu yerga yoziladi (bo'sh bo'lsa — tugma va qator ko'rsatilmaydi)
   contacts: { phone: '', telegramUrl: '', instagramUrl: '' },

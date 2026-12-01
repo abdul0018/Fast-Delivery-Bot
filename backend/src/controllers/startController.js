@@ -2,7 +2,7 @@
  * /start, til tanlash va asosiy menyu logikasi
  */
 const config = require('../config/default');
-const { t } = require('../utils/i18n');
+const { t, DEFAULT_LANGUAGE } = require('../utils/i18n');
 const { escapeHtml, formatPrice } = require('../utils/format');
 const { languageKeyboard, mainKeyboard, openAppKeyboard, webAppUrl, contactKeyboard } = require('../utils/keyboards');
 const { Order } = require('../models');
@@ -37,7 +37,7 @@ async function start(ctx) {
   if (ctx.chat.type !== 'private') return;
   // Do'kon egasi botni birinchi marta ochganda — uning menyusiga /admin qo'shiladi
   if (config.admin.ids.includes(String(ctx.from.id))) {
-    await setAdminCommands(ctx.telegram, ctx.from.id, ctx.state.user.language || 'ru');
+    await setAdminCommands(ctx.telegram, ctx.from.id, ctx.state.user.language || DEFAULT_LANGUAGE);
   }
   // t.me/<bot>?start=admin — admin panel tugmasi (guruhdagi /admin havolasidan)
   if (ctx.payload === 'admin') {
@@ -46,8 +46,13 @@ async function start(ctx) {
   }
 
   if (!ctx.state.user.language) {
-    await ctx.reply(t('ru', 'language.choose'), languageKeyboard());
-    return;
+    // MoreFish: avval til so'raladi. Olim Nonvoy: darhol o'zbekcha (keyin "🌐 Tilni o'zgartirish" / /lang)
+    if (config.brand.askLanguageOnStart !== false) {
+      await ctx.reply(t(DEFAULT_LANGUAGE, 'language.choose'), languageKeyboard());
+      return;
+    }
+    await ctx.state.user.update({ language: DEFAULT_LANGUAGE });
+    ctx.state.lang = DEFAULT_LANGUAGE;
   }
   await sendWelcome(ctx);
 }

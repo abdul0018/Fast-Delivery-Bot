@@ -8,6 +8,8 @@ const img = (path: string) => `/brands/olim/${path}`;
 
 export const olim: BrandConfig = {
   id: 'olim',
+  // Hamma narsa o'zbekcha; mijoz xohlasa rus tiliga o'tadi (ilovada yoki botda)
+  defaultLang: 'uz',
   name: 'Olim Nonvoy',
   tagline: { ru: 'Хлеб из тандыра', uz: 'Tandir noni' },
   description: 'Olim Nonvoy — свежий хлеб из тандыра с доставкой по Ташкенту',

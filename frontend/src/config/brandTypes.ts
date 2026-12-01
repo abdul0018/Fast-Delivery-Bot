@@ -1,5 +1,5 @@
 /** Brend sozlamalari tipi (src/config/brands/*.ts) */
-import type { Localized } from '@/types';
+import type { Lang, Localized } from '@/types';
 
 export type PromiseIcon = 'truck' | 'fish' | 'scissors' | 'snowflake' | 'flame' | 'wheat' | 'clock';
 
@@ -17,6 +17,8 @@ export interface BrandStory {
 export interface BrandConfig {
   id: string;
   name: string;
+  /** Standart til (foydalanuvchi o'zi tanlamaguncha): MoreFish — ru, Olim Nonvoy — uz */
+  defaultLang: Lang;
   tagline: Localized;
   /** HTML <meta description> */
   description: string;

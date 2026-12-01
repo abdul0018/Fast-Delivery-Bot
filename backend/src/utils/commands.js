@@ -3,6 +3,7 @@
  */
 const config = require('../config/default');
 const logger = require('./logger');
+const { DEFAULT_LANGUAGE } = require('./i18n');
 
 const COMMANDS = {
   ru: [
@@ -22,7 +23,7 @@ const COMMANDS = {
 const ADMIN_COMMAND = { ru: 'Админ-панель', uz: 'Admin panel' };
 
 /** Do'kon egasi / admin menyusida qo'shimcha /admin (boshqa foydalanuvchilarga ko'rinmaydi) */
-async function setAdminCommands(telegram, chatId, lang = 'ru') {
+async function setAdminCommands(telegram, chatId, lang = DEFAULT_LANGUAGE) {
   const key = lang === 'uz' ? 'uz' : 'ru';
   try {
     await telegram.setMyCommands([...COMMANDS[key], { command: 'admin', description: ADMIN_COMMAND[key] }], {
@@ -34,10 +35,11 @@ async function setAdminCommands(telegram, chatId, lang = 'ru') {
   }
 }
 
-/** Ishga tushganda: umumiy menyu (ru standart, uz) va adminlar uchun /admin */
+/** Ishga tushganda: umumiy menyu (brendning standart tilida + ikkinchi til language_code bilan) va adminlar uchun /admin */
 async function setupCommands(telegram) {
-  await telegram.setMyCommands(COMMANDS.ru);
-  await telegram.setMyCommands(COMMANDS.uz, { language_code: 'uz' });
+  const other = DEFAULT_LANGUAGE === 'uz' ? 'ru' : 'uz';
+  await telegram.setMyCommands(COMMANDS[DEFAULT_LANGUAGE]);
+  await telegram.setMyCommands(COMMANDS[other], { language_code: other });
   for (const id of config.admin.ids) await setAdminCommands(telegram, id);
 }
 

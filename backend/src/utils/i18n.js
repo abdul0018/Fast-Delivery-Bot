@@ -19,8 +19,8 @@ const merge = (base, override = {}) => {
 
 const dictionaries = { uz: merge(uz, brand.locales?.uz), ru: merge(ru, brand.locales?.ru) };
 const SUPPORTED_LANGUAGES = Object.keys(dictionaries);
-// Standart til — rus tili (MoreFish mijozlari asosan rus tilida yozadi)
-const DEFAULT_LANGUAGE = 'ru';
+// Standart til — brend faylidan (MoreFish — rus, Olim Nonvoy — o'zbek)
+const DEFAULT_LANGUAGE = brand.defaultLanguage === 'uz' ? 'uz' : 'ru';
 
 /** Nuqta bilan yozilgan kalit bo'yicha qiymat olish: "menu.orders" */
 const resolve = (dict, key) =>

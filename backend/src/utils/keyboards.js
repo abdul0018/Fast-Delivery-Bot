@@ -3,7 +3,7 @@
  */
 const { Markup } = require('telegraf');
 const config = require('../config/default');
-const { t } = require('./i18n');
+const { t, DEFAULT_LANGUAGE } = require('./i18n');
 
 /** Mini App manziliga til parametrini qo'shish (?lang=uz) */
 const webAppUrl = (lang) => {
@@ -31,10 +31,12 @@ const contactKeyboard = () => {
 };
 
 /** Til tanlash (inline) */
-const languageKeyboard = () =>
-  Markup.inlineKeyboard([
-    [Markup.button.callback('🇷🇺 Русский', 'lang:ru'), Markup.button.callback("🇺🇿 O'zbekcha", 'lang:uz')],
-  ]);
+const languageKeyboard = () => {
+  const ru = Markup.button.callback('🇷🇺 Русский', 'lang:ru');
+  const uz = Markup.button.callback("🇺🇿 O'zbekcha", 'lang:uz');
+  // Brendning standart tili birinchi
+  return Markup.inlineKeyboard([DEFAULT_LANGUAGE === 'uz' ? [uz, ru] : [ru, uz]]);
+};
 
 /**
  * Asosiy pastki menyu (reply keyboard).

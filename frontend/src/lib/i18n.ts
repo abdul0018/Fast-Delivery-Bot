@@ -19,8 +19,8 @@ function merge<T>(base: T, override: LocaleOverride): T {
 
 export const dictionaries = { uz: merge(uz, brand.locales.uz), ru: merge(ru, brand.locales.ru) } as const;
 export const SUPPORTED_LANGS: Lang[] = ['uz', 'ru'];
-// Standart til — rus tili
-export const DEFAULT_LANG: Lang = 'ru';
+// Standart til — brend faylidan (MoreFish — rus, Olim Nonvoy — o'zbek)
+export const DEFAULT_LANG: Lang = brand.defaultLang;
 
 /** "cart.methods.cash" kabi barcha kalitlar uchun tip */
 type Paths<T, P extends string = ''> = {

@@ -11,6 +11,7 @@ import type { BrandConfig } from '../brandTypes';
 
 export const morefish: BrandConfig = {
   id: 'morefish',
+  defaultLang: 'ru',
   name: 'MoreFish',
   tagline: { ru: 'Икра · Рыба · Мясные деликатесы', uz: "Ikra · Baliq · Go'sht delikateslari" },
   /** Logotip (public/images ichida) */
